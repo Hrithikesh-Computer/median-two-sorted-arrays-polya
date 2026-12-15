@@ -231,7 +231,15 @@ The cut is correctly ordered. The greatest value on the left is `5`, so the medi
 - **Related problem I already solved:** Merge two sorted arrays; linear merge then choose the middle.
 - **Simpler version I can solve first:** Merge the arrays in linear time and find the middle.
 - **Brute force + complexity:** Merge both arrays, then select the middle: `O(m+n)` time and `O(m+n)` extra space.
-- **Ideas tried that FAILED (and why):** Trying to find `x` from only one side, or comparing only the array beginnings, is not enough: duplicates and an empty side can move the median differently.
+- **A tempting shortcut that fails:** Find each array's median and average them.
+  For `[1, 2, 3]` and `[4, 5, 6, 7]`, that gives `(2 + 5.5) / 2 = 3.75`,
+  while the combined order is `[1, 2, 3, 4, 5, 6, 7]` and its median is `4`.
+  The separate medians do not tell us how many values from each array lie
+  before the combined middle rank.
+- **Ideas tried that FAILED (and why):** Comparing only array beginnings
+  cannot determine the central rank; duplicates and an empty side also make
+  value-based guesses ambiguous. The cut count is useful because it enforces
+  the exact number of values on the left.
 - **Key insight:** Do not search for the median value directly. Search for the cut that leaves exactly the left half of the combined length on one side of the cut.
 
 ## 3. Carry Out
