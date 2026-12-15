@@ -6,7 +6,21 @@
 - Hint ladder level reached (0–4):
 
 ## Introduction
-Find the middle value or values of two sorted arrays without fully merging them. This gives the median of all the values while avoiding the work of constructing the complete merged array.
+
+### Core idea
+
+Find the median of two sorted arrays **without constructing and merging the full arrays**.
+
+### Key concepts
+
+- Treat both arrays as already ordered sequences.
+- Find the boundary that divides the combined values into left and right halves.
+- Use the neighboring values around the boundary to calculate the median.
+- Aim for logarithmic search time while keeping extra space constant.
+
+### Why this matters
+
+A complete merge would require work proportional to the total number of elements. A partition-based approach instead uses the sorted structure of both arrays to eliminate half of the search range at each step.
 
 ## Use-Case Story
 An analytics service receives two already-sorted batches of measurements and needs their combined median for a report. It can use the order in each batch to find the middle measurement without storing a third, merged copy of all values.
@@ -33,29 +47,19 @@ In plain language: **Find the middle position(s) of the merged order without act
 ### Exploration 1: one sorted array + one number
 Fix `A = [1, 3, 5, 7, 9]`. Each row inserts one number `x` into the merged order.
 
-`x` | Merged result | Median
-
-0 | `[0, 1, 3, 5, 7, 9]` | 4
-
-1 | `[1, 1, 3, 5, 7, 9]` | 4
-
-2 | `[1, 2, 3, 5, 7, 9]` | 4
-
-3 | `[1, 3, 3, 5, 7, 9]` | 4
-
-4 | `[1, 3, 4, 5, 7, 9]` | 4.5
-
-5 | `[1, 3, 5, 5, 7, 9]` | 5
-
-6 | `[1, 3, 5, 6, 7, 9]` | 5.5
-
-7 | `[1, 3, 5, 7, 7, 9]` | 6
-
-8 | `[1, 3, 5, 7, 8, 9]` | 6
-
-9 | `[1, 3, 5, 7, 9, 9]` | 8
-
-10 | `[1, 3, 5, 7, 9, 10]` | 8
+|  `x` | Merged result            | Median |
+|-----:|:-------------------------|-------:|
+|    0 | `[0, 1, 3, 5, 7, 9]`    |    4.0 |
+|    1 | `[1, 1, 3, 5, 7, 9]`    |    4.0 |
+|    2 | `[1, 2, 3, 5, 7, 9]`    |    4.0 |
+|    3 | `[1, 3, 3, 5, 7, 9]`    |    4.0 |
+|    4 | `[1, 3, 4, 5, 7, 9]`    |    4.5 |
+|    5 | `[1, 3, 5, 5, 7, 9]`    |    5.0 |
+|    6 | `[1, 3, 5, 6, 7, 9]`    |    5.5 |
+|    7 | `[1, 3, 5, 7, 7, 9]`    |    6.0 |
+|    8 | `[1, 3, 5, 7, 8, 9]`    |    6.0 |
+|    9 | `[1, 3, 5, 7, 9, 9]`    |    8.0 |
+|   10 | `[1, 3, 5, 7, 9, 10]`   |    8.0 |
 
 **Observed pattern**
 
@@ -67,15 +71,12 @@ Fix `A = [1, 3, 5, 7, 9]`. Each row inserts one number `x` into the merged order
 ### Exploration 2: one sorted array + a second array of size 2, 3, 4, ...
 Keep `A = [1, 3, 5, 7, 9]` fixed and grow the second sorted array.
 
-Second array | Combined result | Combined size | Median
-
-`[2, 8]` | `[1, 2, 3, 5, 7, 8, 9]` | 7 | 5
-
-`[2, 6, 8]` | `[1, 2, 3, 5, 6, 7, 8, 9]` | 8 | 5.5
-
-`[0, 2, 6, 10]` | `[0, 1, 2, 3, 5, 6, 7, 9, 10]` | 9 | 5
-
-`[0, 2, 4, 6, 8]` | `[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]` | 10 | 4.5
+| Second array | Combined result | Combined size | Median |
+|:-------------|:----------------|--------------:|-------:|
+| `[2, 8]` | `[1, 2, 3, 5, 7, 8, 9]` | 7 | 5 |
+| `[2, 6, 8]` | `[1, 2, 3, 5, 6, 7, 8, 9]` | 8 | 5.5 |
+| `[0, 2, 6, 10]` | `[0, 1, 2, 3, 5, 6, 7, 9, 10]` | 9 | 5 |
+| `[0, 2, 4, 6, 8]` | `[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]` | 10 | 4.5 |
 
 **What changes as the arrays grow?**
 
@@ -89,15 +90,12 @@ Even | Average the two values in the middle
 
 The parity of each input length combines to determine the parity of the total. It is the **combined** length—not either array's length by itself—that decides whether the median is one value or the average of two.
 
-`len(nums1)` | `len(nums2)` | Example arrays | Combined size | Median
-
-Odd (3) | Odd (3) | `[1, 5, 9]`, `[2, 6, 10]` | Even (6) | 5.5
-
-Odd (3) | Even (2) | `[1, 5, 9]`, `[2, 6]` | Odd (5) | 5
-
-Even (2) | Odd (3) | `[1, 5]`, `[2, 6, 9]` | Odd (5) | 5
-
-Even (2) | Even (2) | `[1, 5]`, `[2, 6]` | Even (4) | 3.5
+| `len(nums1)` | `len(nums2)` | Example arrays | Combined size | Median |
+|:-------------|:-------------|:---------------|:--------------|-------:|
+| Odd (3) | Odd (3) | `[1, 5, 9]`, `[2, 6, 10]` | Even (6) | 5.5 |
+| Odd (3) | Even (2) | `[1, 5, 9]`, `[2, 6]` | Odd (5) | 5 |
+| Even (2) | Odd (3) | `[1, 5]`, `[2, 6, 9]` | Odd (5) | 5 |
+| Even (2) | Even (2) | `[1, 5]`, `[2, 6]` | Even (4) | 3.5 |
 
 So two arrays with the same parity of length produce an even total; different parities produce an odd total. The cut formula handles all four cases without special-casing the individual array lengths.
 
@@ -153,17 +151,13 @@ The partition search over `i` takes `O(log(min(m, n)))` time. Keeping `nums1` sh
 
 ### 4. Small cases as a checklist
 
-Case | Shorter array | Longer array | Combined size | Valid cut | Median
-
-One number | `[]` | `[8]` | 1 | `i = 0, j = 1` | 8
-
-Two length-1 arrays | `[1]` | `[1]` | 2 | `i = 0 or 1` | 1
-
-One size-2 array | `[2]` | `[1, 3]` | 3 | `i = 1, j = 1` | 2
-
-Two size-2 arrays | `[1, 2]` | `[3, 4]` | 4 | `i = 1, j = 1` | 2.5
-
-Sizes 2 and 5 | `[2, 8]` | `[1, 3, 5, 7, 9]` | 7 | `i = 1, j = 3` | 5
+| Case | Shorter array | Longer array | Combined size | Valid cut | Median |
+| --- | --- | --- | ---: | --- | ---: |
+| One number | `[]` | `[8]` | 1 | `i = 0, j = 1` | 8 |
+| Two length-1 arrays | `[1]` | `[1]` | 2 | `i = 0 or 1` | 1 |
+| One size-2 array | `[2]` | `[1, 3]` | 3 | `i = 1, j = 1` | 2 |
+| Two size-2 arrays | `[1, 2]` | `[3, 4]` | 4 | `i = 1, j = 1` | 2.5 |
+| Sizes 2 and 5 | `[2, 8]` | `[1, 3, 5, 7, 9]` | 7 | `i = 1, j = 3` | 5 |
 
 ### 5. Binary search, frame by frame
 Find the median of:
@@ -207,19 +201,14 @@ The cut is correctly ordered. The greatest value on the left is `5`, so the medi
 
 ### 6. Boundary cases
 
-`nums1` | `nums2` | Why it matters
-
-`[]` | `[-10, 0, 10]` | One array is empty
-
-`[1, 2]` | `[3, 4]` | Entire shorter array is left
-
-`[3, 4]` | `[1, 2]` | Entire shorter array is right
-
-`[1, 1]` | `[1, 1]` | Duplicate values
-
-`[10**35]` | `[-10**35]` | Very large opposite values
-
-`[10**300]` | `[10**300]` | Very large equal values
+| `nums1`      | `nums2`         | Why it matters                         |
+| :----------- | :-------------- | :------------------------------------- |
+| `[]`         | `[-10, 0, 10]`  | One array is empty                     |
+| `[1, 2]`     | `[3, 4]`        | Entire shorter array is left           |
+| `[3, 4]`     | `[1, 2]`        | Entire shorter array is right          |
+| `[1, 1]`     | `[1, 1]`        | Duplicate values                       |
+| `[10**35]`   | `[-10**35]`     | Very large opposite values             |
+| `[10**300]`  | `[10**300]`     | Very large equal values                |
 
 ## 2. Plan
 
