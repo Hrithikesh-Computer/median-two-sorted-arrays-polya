@@ -2,6 +2,25 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Sequence
 from heapq import merge
+from itertools import islice
+
+from ._numeric import _mean_of_two_ints
+
+
+def kth_smallest_k_sorted_arrays(arrays: Sequence[Sequence[int]], k: int) -> int:
+    """Select a one-based rank from sorted arrays using a lazy heap merge."""
+    total = sum(len(array) for array in arrays)
+    if not 1 <= k <= total:
+        raise ValueError("k must be between 1 and the combined length")
+    return next(islice(merge(*arrays), k - 1, k))
+
+
+def kth_largest_k_sorted_arrays(arrays: Sequence[Sequence[int]], k: int) -> int:
+    """Select a one-based kth-largest value from sorted arrays."""
+    total = sum(len(array) for array in arrays)
+    if not 1 <= k <= total:
+        raise ValueError("k must be between 1 and the combined length")
+    return kth_smallest_k_sorted_arrays(arrays, total - k + 1)
 
 
 def median_k_sorted_arrays(arrays: Sequence[Sequence[int]]) -> float:
@@ -18,7 +37,7 @@ def median_k_sorted_arrays(arrays: Sequence[Sequence[int]]) -> float:
         if position == middle:
             upper = value
             break
-    return float(upper) if total % 2 else (lower + upper) / 2.0
+    return float(upper) if total % 2 else _mean_of_two_ints(lower, upper)
 
 
 def median_from_sorted_iterables(
@@ -48,7 +67,7 @@ def median_from_sorted_iterables(
     else:
         raise ValueError("an iterator contained fewer values than its declared length")
 
-    return float(upper) if total % 2 else (lower + upper) / 2.0
+    return float(upper) if total % 2 else _mean_of_two_ints(lower, upper)
 
 
 def kth_value_by_distributed_counts(
@@ -91,4 +110,4 @@ def median_by_distributed_counts(
     if total % 2:
         return float(lower)
     upper = kth_value_by_distributed_counts(count_at_most, total // 2 + 1, minimum_value, maximum_value)
-    return (lower + upper) / 2.0
+    return _mean_of_two_ints(lower, upper)

@@ -1,8 +1,10 @@
 from __future__ import annotations
 
-from bisect import bisect_left
+from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Sequence
 from math import ceil, floor
+
+from ._numeric import _mean_of_two_ints
 
 
 def median_by_partial_merge(nums1: Sequence[int], nums2: Sequence[int]) -> float:
@@ -28,7 +30,7 @@ def median_by_partial_merge(nums1: Sequence[int], nums2: Sequence[int]) -> float
 
     if total % 2:
         return float(upper)
-    return (lower + upper) / 2.0
+    return _mean_of_two_ints(lower, upper)
 
 
 def kth_smallest_two_sorted(nums1: Sequence[int], nums2: Sequence[int], k: int) -> int:
@@ -65,6 +67,49 @@ def kth_largest_two_sorted(nums1: Sequence[int], nums2: Sequence[int], k: int) -
     return kth_smallest_two_sorted(nums1, nums2, total - k + 1)
 
 
+def kth_smallest_two_sorted_by_elimination(nums1: Sequence[int], nums2: Sequence[int], k: int) -> int:
+    """Select a one-based rank by recursively discarding an impossible prefix."""
+    if not 1 <= k <= len(nums1) + len(nums2):
+        raise ValueError("k must be between 1 and the combined length")
+
+    def select(start1: int, start2: int, rank: int) -> int:
+        if start1 == len(nums1):
+            return nums2[start2 + rank - 1]
+        if start2 == len(nums2):
+            return nums1[start1 + rank - 1]
+        if rank == 1:
+            return min(nums1[start1], nums2[start2])
+
+        prefix = rank // 2
+        take1 = min(prefix, len(nums1) - start1)
+        take2 = min(prefix, len(nums2) - start2)
+        if nums1[start1 + take1 - 1] <= nums2[start2 + take2 - 1]:
+            return select(start1 + take1, start2, rank - take1)
+        return select(start1, start2 + take2, rank - take2)
+
+    return select(0, 0, k)
+
+
+def kth_largest_two_sorted_by_elimination(nums1: Sequence[int], nums2: Sequence[int], k: int) -> int:
+    """Select a one-based kth-largest rank using prefix elimination."""
+    total = len(nums1) + len(nums2)
+    if not 1 <= k <= total:
+        raise ValueError("k must be between 1 and the combined length")
+    return kth_smallest_two_sorted_by_elimination(nums1, nums2, total - k + 1)
+
+
+def median_by_kth_elimination(nums1: Sequence[int], nums2: Sequence[int]) -> float:
+    """Find a median by selecting one or both central ranks via prefix elimination."""
+    total = len(nums1) + len(nums2)
+    if total == 0:
+        raise ValueError("the median of two empty arrays is undefined")
+    if total % 2:
+        return float(kth_smallest_two_sorted_by_elimination(nums1, nums2, total // 2 + 1))
+    lower = kth_smallest_two_sorted_by_elimination(nums1, nums2, total // 2)
+    upper = kth_smallest_two_sorted_by_elimination(nums1, nums2, total // 2 + 1)
+    return _mean_of_two_ints(lower, upper)
+
+
 def central_values_two_sorted(nums1: Sequence[int], nums2: Sequence[int]) -> tuple[int, ...]:
     """Return one central value for odd length, or both for even length."""
     total = len(nums1) + len(nums2)
@@ -78,6 +123,22 @@ def central_values_two_sorted(nums1: Sequence[int], nums2: Sequence[int]) -> tup
     )
 
 
+def lower_median_two_sorted(nums1: Sequence[int], nums2: Sequence[int]) -> int:
+    """Return the lower central value; for odd totals it is the ordinary median."""
+    total = len(nums1) + len(nums2)
+    if total == 0:
+        raise ValueError("the median of two empty arrays is undefined")
+    return kth_smallest_two_sorted(nums1, nums2, (total + 1) // 2)
+
+
+def upper_median_two_sorted(nums1: Sequence[int], nums2: Sequence[int]) -> int:
+    """Return the upper central value; for odd totals it is the ordinary median."""
+    total = len(nums1) + len(nums2)
+    if total == 0:
+        raise ValueError("the median of two empty arrays is undefined")
+    return kth_smallest_two_sorted(nums1, nums2, (total + 2) // 2)
+
+
 def extremes_two_sorted(nums1: Sequence[int], nums2: Sequence[int]) -> tuple[int, int]:
     """Return minimum and maximum from ascending inputs."""
     if not nums1 and not nums2:
@@ -87,11 +148,11 @@ def extremes_two_sorted(nums1: Sequence[int], nums2: Sequence[int]) -> tuple[int
     return min(first_values), max(last_values)
 
 
-def rank_bounds(nums1: Sequence[int], nums2: Sequence[int], target: int) -> tuple[int, int]:
-    """Return counts below and at-or-below target; values must be ascending integers."""
+def rank_bounds(nums1: Sequence[int], nums2: Sequence[int], target: int | float) -> tuple[int, int]:
+    """Return counts below and at-or-below a numeric target in ascending inputs."""
     return (
         bisect_left(nums1, target) + bisect_left(nums2, target),
-        bisect_left(nums1, target + 1) + bisect_left(nums2, target + 1),
+        bisect_right(nums1, target) + bisect_right(nums2, target),
     )
 
 
@@ -108,7 +169,9 @@ def quantile_linear(nums1: Sequence[int], nums2: Sequence[int], p: float) -> flo
     upper_rank = ceil(position) + 1
     lower = kth_smallest_two_sorted(nums1, nums2, lower_rank)
     upper = kth_smallest_two_sorted(nums1, nums2, upper_rank)
-    return lower + (upper - lower) * (position - floor(position))
+    fraction = position - floor(position)
+    # The weighted form avoids overflowing the intermediate upper - lower.
+    return lower * (1.0 - fraction) + upper * fraction
 
 
 def kth_smallest_two_sorted_by_key(

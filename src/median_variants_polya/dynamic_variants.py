@@ -5,6 +5,8 @@ from collections import Counter
 from collections.abc import Sequence
 from heapq import heapify, heappop, heappush
 
+from ._numeric import _mean_of_two_ints
+
 
 class MedianCollection:
     """Simple sorted-list baseline; updates take O(n) time."""
@@ -30,7 +32,7 @@ class MedianCollection:
         middle = len(self._values) // 2
         if len(self._values) % 2:
             return float(self._values[middle])
-        return (self._values[middle - 1] + self._values[middle]) / 2.0
+        return _mean_of_two_ints(self._values[middle - 1], self._values[middle])
 
 
 class TwoHeapMedianCollection:
@@ -93,7 +95,7 @@ class TwoHeapMedianCollection:
         self._prune_upper()
         if self._lower_size > self._upper_size:
             return float(-self._lower[0])
-        return (-self._lower[0] + self._upper[0]) / 2.0
+        return _mean_of_two_ints(-self._lower[0], self._upper[0])
 
     def _prune_lower(self) -> None:
         while self._lower and self._delayed[-self._lower[0]]:

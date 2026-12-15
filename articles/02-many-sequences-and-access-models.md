@@ -33,8 +33,10 @@ domain for the first `x` whose count reaches the desired rank.
 
 The implementations are split by concern:
 
-- [`access_variants.py`](../access_variants.py) contains:
+- [`access_variants.py`](../src/median_variants_polya/access_variants.py) contains:
   - `median_k_sorted_arrays`: heap-based selection across sorted arrays.
+  - `kth_smallest_k_sorted_arrays` and `kth_largest_k_sorted_arrays`: one-based
+    rank selection across any number of sorted arrays.
   - `median_from_sorted_iterables`: forward merge with caller-supplied lengths.
   - `kth_value_by_distributed_counts` and `median_by_distributed_counts`:
     exact rank search over a bounded integer domain.
@@ -61,10 +63,12 @@ timeouts, retries, stale partitions, and request batching.
 
 ## Look Back
 
-The heap approach costs `O(t log k)` time for `t` values consumed and `O(k)`
-space. The forward-only approach costs `O(t)` comparisons and `O(1)` state for
-two sources. A bounded-domain count search needs `O(log(U-L+1))` aggregate
-count requests per selected rank, where `[L, U]` is the known integer domain.
+The median heap approach costs `O(t log k)` time for `t` values consumed and
+`O(k)` space. The k-way rank selectors stop after the requested rank, using
+`O(k + r log k)` time and `O(k)` heap space for rank `r`. The forward-only
+approach costs `O(t)` comparisons and `O(1)` state for two sources. A
+bounded-domain count search needs `O(log(U-L+1))` aggregate count requests per
+selected rank, where `[L, U]` is the known integer domain.
 
 The count-query method does not apply directly to arbitrary records, unbounded
 floats, or a service that cannot count values at or below a pivot. In those

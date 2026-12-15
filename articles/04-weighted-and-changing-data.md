@@ -22,8 +22,8 @@ the first value whose cumulative weight is at least half the total.
 
 ## Carry Out
 
-[`weighted_variants.py`](../weighted_variants.py) and
-[`dynamic_variants.py`](../dynamic_variants.py) implement:
+[`weighted_variants.py`](../src/median_variants_polya/weighted_variants.py) and
+[`dynamic_variants.py`](../src/median_variants_polya/dynamic_variants.py) implement:
 
 - `weighted_median_two_sorted`, with positive integer weights and ascending
   value order.

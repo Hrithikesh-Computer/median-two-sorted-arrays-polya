@@ -2,16 +2,26 @@ import random
 
 import pytest
 
-from median_partition import find_median_sorted_arrays
-from median_variants import (
+from access_variants import kth_smallest_k_sorted_arrays as legacy_kth_smallest_k_sorted_arrays
+from median_partition import find_median_sorted_arrays as legacy_find_median
+from median_variants import median_by_partial_merge as legacy_partial_merge
+from median_variants_polya import (
     MedianCollection,
     TwoHeapMedianCollection,
     central_records_by_key,
     central_values_two_sorted,
     extremes_two_sorted,
+    find_median_sorted_arrays,
+    kth_largest_k_sorted_arrays,
     kth_largest_two_sorted,
+    kth_largest_two_sorted_by_elimination,
+    kth_smallest_k_sorted_arrays,
     kth_smallest_two_sorted,
+    kth_smallest_two_sorted_by_elimination,
+    lower_median_two_sorted,
     median_by_distributed_counts,
+    median_by_full_merge,
+    median_by_kth_elimination,
     median_by_partial_merge,
     median_from_frequencies,
     median_from_sorted_iterables,
@@ -20,12 +30,17 @@ from median_variants import (
     median_k_sorted_arrays,
     median_unsorted,
     median_with_mixed_directions,
+    merge_sorted_arrays,
     quantile_linear,
     rank_bounds,
     sliding_window_medians,
+    upper_median_two_sorted,
     weighted_median_two_sorted,
 )
-from merge_reference import find_median_sorted_arrays as merge_median
+from median_variants_polya.merge_reference import find_median_sorted_arrays as merge_median
+from merge_reference import median_by_full_merge as legacy_full_merge
+from merge_reference import merge_sorted_arrays as legacy_merge_sorted_arrays
+from selection_variants import kth_smallest_two_sorted_by_elimination as legacy_kth_by_elimination
 
 
 def test_base_median_implementations_agree() -> None:
@@ -37,6 +52,8 @@ def test_base_median_implementations_agree() -> None:
     ]
     for left, right, expected in examples:
         assert find_median_sorted_arrays(left, right) == expected
+        assert legacy_find_median(left, right) == expected
+        assert legacy_partial_merge(left, right) == expected
         assert median_by_partial_merge(left, right) == expected
         assert merge_median(left, right) == expected
 
@@ -48,6 +65,10 @@ def test_empty_inputs_raise_consistently() -> None:
         merge_median([], [])
     with pytest.raises(ValueError):
         median_by_partial_merge([], [])
+    with pytest.raises(ValueError):
+        lower_median_two_sorted([], [])
+    with pytest.raises(ValueError):
+        upper_median_two_sorted([], [])
     with pytest.raises(ValueError):
         extremes_two_sorted([], [])
 
@@ -63,15 +84,24 @@ def test_seeded_rank_differential() -> None:
             merged = right
 
         assert find_median_sorted_arrays(left, right) == merge_median(left, right)
+        assert median_by_full_merge(left, right) == merge_median(left, right)
         assert median_by_partial_merge(left, right) == merge_median(left, right)
+        assert median_by_kth_elimination(left, right) == merge_median(left, right)
         for rank, expected in enumerate(merged, start=1):
             assert kth_smallest_two_sorted(left, right, rank) == expected
+            assert kth_smallest_two_sorted_by_elimination(left, right, rank) == expected
             assert kth_largest_two_sorted(left, right, len(merged) - rank + 1) == expected
+            assert kth_largest_two_sorted_by_elimination(left, right, len(merged) - rank + 1) == expected
 
 
 def test_central_values_rank_counts_and_quantiles() -> None:
     assert central_values_two_sorted([1, 3], [2, 4]) == (2, 3)
+    assert lower_median_two_sorted([1, 3], [2, 4]) == 2
+    assert upper_median_two_sorted([1, 3], [2, 4]) == 3
+    assert lower_median_two_sorted([1, 3], [2]) == 2
+    assert upper_median_two_sorted([1, 3], [2]) == 2
     assert rank_bounds([1, 2, 2], [2, 4], 2) == (1, 4)
+    assert rank_bounds([1, 2, 3], [2, 4], 2.5) == (3, 3)
     assert quantile_linear([1, 3], [2, 4], 0.25) == 1.75
     with pytest.raises(ValueError):
         quantile_linear([], [], 0.5)
@@ -82,11 +112,71 @@ def test_central_values_rank_counts_and_quantiles() -> None:
     assert extremes_two_sorted([2, 4], [1, 5]) == (1, 5)
 
 
+def test_kth_selection_across_many_sorted_arrays() -> None:
+    rng = random.Random(42006)
+    for _ in range(100):
+        arrays = [sorted(rng.randint(-30, 30) for _ in range(rng.randint(0, 12))) for _ in range(rng.randint(1, 5))]
+        merged = sorted(value for array in arrays for value in array)
+        if not merged:
+            arrays[0] = [0]
+            merged = [0]
+
+        for rank, expected in enumerate(merged, start=1):
+            assert kth_smallest_k_sorted_arrays(arrays, rank) == expected
+            assert kth_largest_k_sorted_arrays(arrays, len(merged) - rank + 1) == expected
+
+    arrays = [[], [1, 3], [], [2]]
+    assert legacy_kth_smallest_k_sorted_arrays(arrays, 2) == 2
+    with pytest.raises(ValueError):
+        kth_smallest_k_sorted_arrays(arrays, 0)
+    with pytest.raises(ValueError):
+        kth_largest_k_sorted_arrays(arrays, 4)
+
+
 def test_many_sorted_inputs_and_forward_iterators() -> None:
     assert median_k_sorted_arrays([[1, 4, 7], [2, 5], [3, 6, 8]]) == 4.5
     assert median_from_sorted_iterables(iter([1, 3]), iter([2, 4]), 2, 2) == 2.5
     with pytest.raises(ValueError):
         median_from_sorted_iterables(iter([1]), iter([]), 2, 0)
+
+
+def test_full_merge_baseline_is_inspectable() -> None:
+    assert merge_sorted_arrays([1, 3], [2, 4]) == [1, 2, 3, 4]
+    assert legacy_merge_sorted_arrays([1, 3], [2, 4]) == [1, 2, 3, 4]
+    assert merge_sorted_arrays([], []) == []
+    assert median_by_full_merge([1, 2], [3, 4]) == 2.5
+    assert legacy_full_merge([1, 2], [3, 4]) == 2.5
+    assert legacy_kth_by_elimination([1, 3], [2, 4], 3) == 3
+
+
+def test_large_finite_midpoints_do_not_overflow() -> None:
+    large = 10**308
+    expected = 1e308
+
+    assert find_median_sorted_arrays([large], [large]) == expected
+    assert merge_median([large], [large]) == expected
+    assert median_by_partial_merge([large], [large]) == expected
+    assert median_by_kth_elimination([large], [large]) == expected
+    assert median_by_full_merge([large], [large]) == expected
+    assert median_k_sorted_arrays([[large], [large]]) == expected
+    assert median_from_sorted_iterables(iter([large]), iter([large]), 1, 1) == expected
+    assert median_unsorted([large], [large]) == expected
+    assert median_k_displaced([large, large], 0) == expected
+    assert median_ignoring_missing([large], [large]) == expected
+    assert median_from_frequencies({large: 2}) == expected
+    assert median_by_distributed_counts(lambda pivot: 2 if pivot >= large else 0, 2, large, large) == expected
+    assert quantile_linear([-large], [large], 0.5) == 0.0
+    with pytest.raises(ValueError):
+        kth_smallest_two_sorted_by_elimination([1], [], 2)
+
+    sorted_collection = MedianCollection()
+    two_heap_collection = TwoHeapMedianCollection()
+    for _ in range(2):
+        sorted_collection.add(large)
+        two_heap_collection.add(large)
+    assert sorted_collection.median() == expected
+    assert two_heap_collection.median() == expected
+    assert sliding_window_medians([large, large], 2) == [expected]
 
 
 def test_changed_order_and_data_quality_contracts() -> None:

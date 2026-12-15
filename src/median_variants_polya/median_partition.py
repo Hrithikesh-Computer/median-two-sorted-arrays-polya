@@ -1,3 +1,6 @@
+from ._numeric import _mean_of_two_ints
+
+
 def find_median_sorted_arrays(nums1: list[int], nums2: list[int]) -> float:
     """Return the median of ascending integer arrays in logarithmic time.
 
@@ -23,7 +26,7 @@ def find_median_sorted_arrays(nums1: list[int], nums2: list[int]) -> float:
         if left1 <= right2 and left2 <= right1:
             if (m + n) % 2:
                 return float(max(left1, left2))
-            return (max(left1, left2) + min(right1, right2)) / 2.0
+            return _mean_of_two_ints(max(left1, left2), min(right1, right2))
         if left1 > right2:
             right = i - 1
         else:

@@ -24,7 +24,7 @@ record type, or missing-value policy is a different contract.
 ## Carry Out
 
 The representative implementations are in
-[`data_quality_variants.py`](../data_quality_variants.py):
+[`data_quality_variants.py`](../src/median_variants_polya/data_quality_variants.py):
 
 - `median_unsorted` sorts the combined values.
 - `median_with_mixed_directions` reverses inputs indicated as descending.

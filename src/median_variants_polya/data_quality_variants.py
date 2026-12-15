@@ -4,7 +4,8 @@ from collections.abc import Iterable, Mapping, Sequence
 from heapq import heappop, heappush
 from itertools import chain
 
-from selection_variants import median_by_partial_merge
+from ._numeric import _mean_of_two_ints
+from .selection_variants import median_by_partial_merge
 
 
 def median_unsorted(values1: Iterable[int], values2: Iterable[int]) -> float:
@@ -15,7 +16,7 @@ def median_unsorted(values1: Iterable[int], values2: Iterable[int]) -> float:
     middle = len(values) // 2
     if len(values) % 2:
         return float(values[middle])
-    return (values[middle - 1] + values[middle]) / 2.0
+    return _mean_of_two_ints(values[middle - 1], values[middle])
 
 
 def median_k_displaced(values: Sequence[int], max_displacement: int) -> float:
@@ -38,7 +39,7 @@ def median_k_displaced(values: Sequence[int], max_displacement: int) -> float:
             lower = value
         if position == middle:
             upper = value
-    return float(upper) if len(values) % 2 else (lower + upper) / 2.0
+    return float(upper) if len(values) % 2 else _mean_of_two_ints(lower, upper)
 
 
 def median_with_mixed_directions(
@@ -64,7 +65,7 @@ def median_ignoring_missing(
     middle = len(present) // 2
     if len(present) % 2:
         return float(present[middle])
-    return (present[middle - 1] + present[middle]) / 2.0
+    return _mean_of_two_ints(present[middle - 1], present[middle])
 
 
 def median_from_frequencies(frequencies: Mapping[int, int]) -> float:
@@ -88,4 +89,4 @@ def median_from_frequencies(frequencies: Mapping[int, int]) -> float:
     middle = total // 2
     if total % 2:
         return float(select(middle + 1))
-    return (select(middle) + select(middle + 1)) / 2.0
+    return _mean_of_two_ints(select(middle), select(middle + 1))

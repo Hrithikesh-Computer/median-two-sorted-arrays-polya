@@ -9,7 +9,7 @@ task with Pólya's four steps: **Understand, Plan, Carry Out, Look Back**.
 
 | Article | Distinct problems |
 |---|---|
-| [01. Partition and order statistics](articles/01-partition-and-order-statistics.md) | Two sorted arrays, merge baselines, kth selection, ranks, extrema, quantiles, records |
+| [01. Partition and order statistics](articles/01-partition-and-order-statistics.md) | Canonical partition solution, order statistics, prompt recognition, and variant catalogue |
 | [02. More sequences and access models](articles/02-many-sequences-and-access-models.md) | `k` arrays, iterators, linked-list-like inputs, remote/distributed rank queries |
 | [03. Input order and data quality](articles/03-input-order-and-data-quality.md) | Unsorted, descending, nearly sorted, missing values, frequency counts |
 | [04. Weighted and changing data](articles/04-weighted-and-changing-data.md) | Weighted median, repeated updates, sliding windows |
@@ -17,15 +17,16 @@ task with Pólya's four steps: **Understand, Plan, Carry Out, Look Back**.
 
 ## Code and tests
 
-- [`median_partition.py`](median_partition.py): optimal partition solution.
-- [`merge_reference.py`](merge_reference.py): simple merge oracle.
-- [`selection_variants.py`](selection_variants.py): rank, quantile, partition, and key-based selection.
-- [`access_variants.py`](access_variants.py): multiple sequences, iterables, and count-query selection.
-- [`data_quality_variants.py`](data_quality_variants.py): unsorted, displaced, descending, missing, and frequency inputs.
-- [`weighted_variants.py`](weighted_variants.py): weighted median.
-- [`dynamic_variants.py`](dynamic_variants.py): reference and two-heap dynamic medians, plus sliding windows.
-- [`median_variants.py`](median_variants.py): stable convenience imports for the focused modules.
-- [`test_variants.py`](test_variants.py): deterministic and randomized tests.
+- [`src/median_variants_polya/`](src/median_variants_polya/): installable implementation package.
+- [`api.py`](src/median_variants_polya/api.py): curated public API re-exported by the package.
+- [`median_partition.py`](src/median_variants_polya/median_partition.py): optimal partition solution.
+- [`merge_reference.py`](src/median_variants_polya/merge_reference.py): inspectable full merge and median oracle.
+- [`selection_variants.py`](src/median_variants_polya/selection_variants.py): rank, lower/upper medians, prefix elimination, quantile, partition, and key-based selection.
+- [`access_variants.py`](src/median_variants_polya/access_variants.py): k-way rank selection, iterables, and count-query selection.
+- [`data_quality_variants.py`](src/median_variants_polya/data_quality_variants.py): unsorted, displaced, descending, missing, and frequency inputs.
+- [`weighted_variants.py`](src/median_variants_polya/weighted_variants.py): weighted median.
+- [`dynamic_variants.py`](src/median_variants_polya/dynamic_variants.py): reference and two-heap dynamic medians, plus sliding windows.
+- [`tests/`](tests/): deterministic and randomized tests.
 
 Run from the repository root:
 
@@ -36,6 +37,44 @@ python -m pytest
 
 The implementations use Python's standard library; the optional `test`
 dependency installs `pytest` and Ruff.
+
+## Architecture
+
+```text
+src/
+  median_variants_polya/       # installable package
+    __init__.py                 # public API
+    api.py                      # curated re-exports
+    _numeric.py                 # shared overflow-safe midpoint arithmetic
+    median_partition.py         # core logarithmic solution
+    merge_reference.py          # full-merge example and correctness oracle
+    selection_variants.py       # ranks, elimination, quantiles, partition
+    access_variants.py          # iterables, many arrays, count queries
+    data_quality_variants.py    # input-order and missing-data policies
+    weighted_variants.py        # weighted order statistics
+    dynamic_variants.py         # mutable and windowed medians
+  *_variants.py                 # legacy import shims
+  median_partition.py           # legacy import shim
+  merge_reference.py            # legacy import shim
+tests/                          # behavior and differential tests
+articles/                       # explanations linked to implementation
+```
+
+The `src/` layout ensures tests and local tooling exercise the same installed
+package that downstream users import. `median_variants_polya` is the stable
+package boundary: `__init__.py` exposes the curated API from `api.py`, which
+gathers functions from focused algorithm modules. The algorithms remain
+organized by input and update model; `tests/` validates the public API and
+reference implementations, while `articles/` provides the explanatory layer.
+The package has no runtime dependencies beyond the Python standard library.
+
+For learning, the static two-array path progresses from a fully materialized
+merge, to partial merge, to recursive kth-rank elimination, and finally to the
+shorter-array binary partition.
+
+The original top-level module imports remain available as small compatibility
+shims. New code should import from `median_variants_polya` (or its focused
+submodules); the shims are retained to avoid breaking existing scripts.
 
 ## Shared assumptions
 
