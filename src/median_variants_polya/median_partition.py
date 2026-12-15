@@ -40,9 +40,7 @@ def _partition_steps(
         left2 = nums2[j - 1] if j else float("-inf")
         right2 = nums2[j] if j < n else float("inf")
         valid = left1 <= right2 and left2 <= right1
-        direction: Literal["stop", "left", "right"] = (
-            "stop" if valid else ("left" if left1 > right2 else "right")
-        )
+        direction: Literal["stop", "left", "right"] = "stop" if valid else ("left" if left1 > right2 else "right")
 
         yield {
             "i": i,
