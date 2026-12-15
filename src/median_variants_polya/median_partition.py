@@ -96,10 +96,9 @@ def find_median_sorted_arrays(
         _require_sorted(nums1, "nums1")
         _require_sorted(nums2, "nums2")
 
-    for step in _partition_steps(nums1, nums2):
-        if not step.valid:
-            continue
-        if (len(nums1) + len(nums2)) % 2:
-            return float(max(step.left1, step.left2))
-        return _mean_of_two_ints(max(step.left1, step.left2), min(step.right1, step.right2))
-    raise AssertionError("partition search ended without a valid cut")
+    step = next((step for step in _partition_steps(nums1, nums2) if step.valid), None)
+    if step is None:
+        raise AssertionError("partition search ended without a valid cut")
+    if (len(nums1) + len(nums2)) % 2:
+        return float(max(step.left1, step.left2))
+    return _mean_of_two_ints(max(step.left1, step.left2), min(step.right1, step.right2))
