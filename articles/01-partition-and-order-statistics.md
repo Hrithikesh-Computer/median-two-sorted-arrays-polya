@@ -126,24 +126,21 @@ left2 <= right1
 ```
 These local checks certify the whole split; ordering within each array already holds. Once the cut is valid, the median comes from its edges:
 
-Combined size | Left partition size | Median
-
-`2k + 1` | `k + 1` | `max(left1, left2)`
-
-`2k` | `k` | `(max(left1, left2) + min(right1, right2)) / 2`
+| Combined size | Left partition size | Median |
+| --- | --- | --- |
+| `2k + 1` | `k + 1` | `max(left1, left2)` |
+| `2k` | `k` | `(max(left1, left2) + min(right1, right2)) / 2` |
 
 #### Core idea: binary-search the cut, not the median
 
 ##### Why binary search fits
 Binary search needs more than a yes/no check: a failed check must tell us which direction can still contain a valid answer. Here, sortedness gives that direction:
 
-Cut position | What fails | Meaning | Move
-
-Too far left | `left2 > right1` | Too few values from `nums1` are on the left | Move `i` right
-
-Valid | `left1 <= right2` and `left2 <= right1` | Both sides are correctly ordered | Stop
-
-Too far right | `left1 > right2` | Too many values from `nums1` are on the left | Move `i` left
+| Cut position | What fails | Meaning | Move |
+| --- | --- | --- | --- |
+| Too far left | `left2 > right1` | Too few values from `nums1` are on the left | Move `i` right |
+| Valid | `left1 <= right2` and `left2 <= right1` | Both sides are correctly ordered | Stop |
+| Too far right | `left1 > right2` | Too many values from `nums1` are on the left | Move `i` left |
 
 As `i` increases, `left1` rises and `right2` falls. Once a cut is too far right, every larger cut is too far right too. Likewise, once a cut is too far left, every smaller cut is too far left. So the cuts are ordered: **too far left → valid (possibly a range) → too far right**. That is the monotonic pattern that lets us test the midpoint and discard half the options.
 
@@ -651,37 +648,23 @@ These are extensions with additional definitions or assumptions.
 
 ### R. Common wording traps and how to interpret them
 
-Prompt phrase | What it usually means | What to verify
-
-“Middle element” | Central position | If total length is even, is one value or both required?
-
-“Median” | Conventional median | For even length, average the two central values unless specified otherwise.
-
-“50th percentile” | Median-like statistic | Check the percentile convention.
-
-“Union” | Could mean set union | Confirm whether duplicate occurrences count.
-
-“Merge” | Combine sorted orders | Does the task require building the merged array, or only reasoning as if it existed?
-
-“Two sorted lists” | May mean arrays or linked lists | Check whether indexed access is available.
-
-“In logarithmic time” | Usually a binary-search solution | Identify the size parameter in the requested bound.
-
-“Constant space” | No input-sized extra storage | A few indices and boundary values are generally allowed.
-
-“Find the kth element” | Order-statistic selection | Clarify whether `k` is zero-based or one-based.
-
-“Find the rank” | Position/count relative to a value | Define how duplicates are ranked.
-
-“Lower median” | Lower of the two central values | Do not average unless requested.
-
-“Upper median” | Upper of the two central values | Do not average unless requested.
-
-“Sorted” | Ordered under some comparator | Confirm both arrays use the same ordering.
-
-“All values” | Every occurrence | Do not remove duplicates unless requested.
-
-“Median of two datasets” | Pool both samples | Check whether the populations are intended to be combined.
+| Prompt phrase | What it usually means | What to verify |
+|---|---|---|
+| “Middle element” | Central position | If the total length is even, is one value or both required? |
+| “Median” | Conventional median | For an even length, average the two central values unless specified otherwise. |
+| “50th percentile” | Median-like statistic | Check the percentile convention. |
+| “Union” | Could mean set union | Confirm whether duplicate occurrences count. |
+| “Merge” | Combine sorted orders | Does the task require building the merged array, or only reasoning as if it existed? |
+| “Two sorted lists” | May mean arrays or linked lists | Check whether indexed access is available. |
+| “In logarithmic time” | Usually a binary-search solution | Identify the size parameter in the requested bound. |
+| “Constant space” | No input-sized extra storage | A few indices and boundary values are generally allowed. |
+| “Find the kth element” | Order-statistic selection | Clarify whether `k` is zero-based or one-based. |
+| “Find the rank” | Position/count relative to a value | Define how duplicates are ranked. |
+| “Lower median” | Lower of the two central values | Do not average unless requested. |
+| “Upper median” | Upper of the two central values | Do not average unless requested. |
+| “Sorted” | Ordered under some comparator | Confirm both arrays use the same ordering. |
+| “All values” | Every occurrence | Do not remove duplicates unless requested. |
+| “Median of two datasets” | Pool both samples | Check whether the populations are intended to be combined. |
 
 ### S. Prompt templates for generating further natural-language variants
 Use these templates to systematically create more wording variations without changing the underlying task. Replace the bracketed phrases with concrete wording; these are templates, not complete problem statements.
