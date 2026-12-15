@@ -149,11 +149,7 @@ Too far right | `left1 > right2` | Too many values from `nums1` are on the left 
 
 As `i` increases, `left1` rises and `right2` falls. Once a cut is too far right, every larger cut is too far right too. Likewise, once a cut is too far left, every smaller cut is too far left. So the cuts are ordered: **too far left → valid (possibly a range) → too far right**. That is the monotonic pattern that lets us test the midpoint and discard half the options.
 
-Search `i` from `0` to `m`, giving `O(log(min(m, n)))` time when sortedness
-is the caller's precondition. Keeping `nums1` shorter ensures `j` stays within
-`nums2`. At an array edge, use `-inf` or `+inf` for the missing boundary
-value; the same checks still work. The implementation's optional
-`validate=True` mode scans the inputs first and therefore costs `O(m+n)`.
+The partition search over `i` takes `O(log(min(m, n)))` time. Keeping `nums1` shorter ensures `j` stays within `nums2`. At an array edge, use `-inf` or `+inf` for the missing boundary value; the same checks still work. Runtime sortedness validation is additional `O(m+n)` work.
 
 ### 4. Small cases as a checklist
 
@@ -231,15 +227,8 @@ The cut is correctly ordered. The greatest value on the left is `5`, so the medi
 - **Related problem I already solved:** Merge two sorted arrays; linear merge then choose the middle.
 - **Simpler version I can solve first:** Merge the arrays in linear time and find the middle.
 - **Brute force + complexity:** Merge both arrays, then select the middle: `O(m+n)` time and `O(m+n)` extra space.
-- **A tempting shortcut that fails:** Find each array's median and average them.
-  For `[1, 2, 3]` and `[4, 5, 6, 7]`, that gives `(2 + 5.5) / 2 = 3.75`,
-  while the combined order is `[1, 2, 3, 4, 5, 6, 7]` and its median is `4`.
-  The separate medians do not tell us how many values from each array lie
-  before the combined middle rank.
-- **Ideas tried that FAILED (and why):** Comparing only array beginnings
-  cannot determine the central rank; duplicates and an empty side also make
-  value-based guesses ambiguous. The cut count is useful because it enforces
-  the exact number of values on the left.
+- **A tempting shortcut that fails:** Find each array's median and average them. For `[1, 2, 3]` and `[4, 5, 6, 7]`, that gives `(2 + 5.5) / 2 = 3.75`, while the merged order is `[1, 2, 3, 4, 5, 6, 7]` and its median is `4`. Separate medians do not tell us how many values from each array precede the combined middle rank.
+- **Ideas tried that FAILED (and why):** Comparing only array beginnings cannot determine the central rank. The useful quantity is how many values each array contributes to the left side, because that count can enforce the exact combined rank.
 - **Key insight:** Do not search for the median value directly. Search for the cut that leaves exactly the left half of the combined length on one side of the cut.
 
 ## 3. Carry Out
@@ -256,14 +245,14 @@ The cut is correctly ordered. The greatest value on the left is `5`, so the medi
 The full merge is easiest to inspect and uses `O(m+n)` time and space. Partial
 merge reads only through the middle but remains linear. Prefix elimination
 selects a requested rank in `O(log k)` time with recursive stack space. The
-binary-partition solution is the best static two-array choice when random
-access is available: `O(log(min(m,n)))` time and `O(1)` auxiliary space.
+partition-search phase takes `O(log(min(m,n)))` time and `O(1)` auxiliary
+space. The current public function also scans both inputs to validate
+sortedness, so its end-to-end runtime is `O(m+n)`.
 
 ## 4. Look Back
 
 - **Stress test passed?** The companion test suite includes 250 seeded differential cases against the linear merge reference, plus empty-side and duplicate cases.
-- **Time / space complexity:** `O(log(min(m,n)))` time and `O(1)` auxiliary
-  space when sortedness is assumed; optional input validation adds `O(m+n)`.
+- **Time / space complexity:** The current public function validates sortedness in `O(m+n)` time, so that is its overall runtime; its partition-search phase alone is `O(log(min(m,n)))`. Auxiliary space is `O(1)`. To realize logarithmic end-to-end time, sortedness must be a trusted caller precondition rather than rescanned at runtime.
 - **Boundary sentinels:** Use infinities for missing partition values rather than fixed-magnitude integers, so valid inputs are not mistaken for sentinels.
 - **Why it is correct:** A valid partition puts the left half of the combined sorted order on the left of both cut points. Binary search moves the cut in the shorter array until the two cross-boundary inequalities hold; the median is the greatest left value, or the average of that and the least right value.
 - **Alternative solutions:**

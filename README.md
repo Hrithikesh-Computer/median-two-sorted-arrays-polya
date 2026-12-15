@@ -7,13 +7,10 @@ task with Pólya's four steps: **Understand, Plan, Carry Out, Look Back**.
 
 ## Start here
 
-1. Read the [core partition article](articles/01-partition-and-order-statistics.md)
-   and work through its derivation.
-2. Run `python -m pytest` to compare the optimized selection with reference
-   implementations.
-3. Use the [learning path](docs/learning-path.md) for a guided exercise, or the
-   [problem-recognition catalogue](docs/problem-recognition.md) when the prompt
-   changes an assumption.
+Start with the [core partition article](articles/01-partition-and-order-statistics.md)
+and derive the algorithm. Then run `python -m pytest` to compare it with the
+merge reference. For a guided exercise, use the [learning path](docs/learning-path.md);
+for changed assumptions, use the [problem-recognition catalogue](docs/problem-recognition.md).
 
 ## What is here
 
@@ -45,20 +42,17 @@ dependency installs `pytest` and Ruff.
 ## Project layout
 
 ```text
-src/median_variants_polya/   # public package and focused algorithms
-tests/                       # correctness and differential checks
-articles/                    # derivations and variant studies
-docs/                        # exercises and learning aids
+src/median_variants_polya/  # implementation package
+tests/                      # deterministic and differential tests
+articles/                   # derivations and changed-problem studies
+docs/                       # focused learner exercises
 ```
 
 The package has no runtime dependencies beyond the Python standard library.
-Import from `median_variants_polya`; focused submodules are available for
-studying a particular algorithm family.
-
-The binary-partition API assumes sorted inputs and does not scan them by
-default: its search is `O(log(min(m,n)))`. Pass `validate=True` to scan-check
-sortedness at an additional `O(m+n)` cost. Its trace returns typed
-`PartitionStep` records, produced by the same search generator as the solver.
+The current binary-partition function checks sortedness before searching, so
+its total runtime is `O(m+n)`; the partition search itself takes
+`O(log(min(m,n)))`. The trace currently returns dictionaries and follows the
+same input contract.
 
 For learning, the static two-array path progresses from a fully materialized
 merge, to partial merge, to recursive kth-rank elimination, and finally to the

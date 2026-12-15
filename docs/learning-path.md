@@ -129,7 +129,7 @@ Without looking, recall:
 - the left partition size;
 - the complementary cut formula;
 - both cross-boundary inequalities;
-- `O(log(min(m,n)))` time;
+- `O(log(min(m,n)))` search time (the current API also validates sortedness in `O(m+n)`);
 - `O(1)` auxiliary space;
 - one empty-array or duplicate edge case.
 
@@ -154,9 +154,11 @@ For a full merge, the baseline scans `m+n` values, builds `m+n` result entries,
 and takes `O(m+n)` time and `O(m+n)` auxiliary space.
 
 For the partition search, there are at most `m+1` candidate cuts and binary
-search inspects one midpoint cut per iteration. It takes
+search inspects one midpoint cut per iteration. The search takes
 `O(log(min(m,n)))` time and `O(1)` auxiliary space for the iterative
-implementation. This is asymptotic analysis, not a timing result.
+implementation. The current public function scans both inputs to validate
+sortedness first, so its end-to-end runtime is `O(m+n)`. This is asymptotic
+analysis, not a timing result.
 
 ## Concept map
 
