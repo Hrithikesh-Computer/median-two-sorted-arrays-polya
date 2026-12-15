@@ -3,6 +3,7 @@ from itertools import combinations_with_replacement
 
 import pytest
 
+import median_variants_polya.median_partition as partition
 from access_variants import kth_smallest_k_sorted_arrays as legacy_kth_smallest_k_sorted_arrays
 from median_partition import find_median_sorted_arrays as legacy_find_median
 from median_variants import median_by_partial_merge as legacy_partial_merge
@@ -83,26 +84,42 @@ def test_partition_trace_teaches_search_direction_and_boundaries() -> None:
     trace = trace_median_sorted_arrays([1, 2, 3, 10], [4, 5, 6, 7, 8])
 
     assert len(trace) == 2
-    assert trace[0]["i"] == 2
-    assert trace[0]["j"] == 3
-    assert trace[0]["left1"] == 2
-    assert trace[0]["right1"] == 3
-    assert trace[0]["left2"] == 6
-    assert trace[0]["right2"] == 7
-    assert trace[0]["valid"] is False
-    assert trace[0]["direction"] == "right"
-    assert trace[0]["candidate_count"] == 5
+    assert trace[0].i == 2
+    assert trace[0].j == 3
+    assert trace[0].left1 == 2
+    assert trace[0].right1 == 3
+    assert trace[0].left2 == 6
+    assert trace[0].right2 == 7
+    assert trace[0].valid is False
+    assert trace[0].direction == "right"
+    assert trace[0].candidate_count == 5
 
-    assert trace[1]["i"] == 3
-    assert trace[1]["j"] == 2
-    assert trace[1]["valid"] is True
-    assert trace[1]["direction"] == "stop"
+    assert trace[1].i == 3
+    assert trace[1].j == 2
+    assert trace[1].valid is True
+    assert trace[1].direction == "stop"
 
     empty_trace = trace_median_sorted_arrays([], [8])
     assert len(empty_trace) == 1
-    assert empty_trace[0]["i"] == 0
-    assert empty_trace[0]["j"] == 1
-    assert empty_trace[0]["valid"] is True
+    assert empty_trace[0].i == 0
+    assert empty_trace[0].j == 1
+    assert empty_trace[0].valid is True
+
+
+def test_sortedness_validation_is_opt_in(monkeypatch: pytest.MonkeyPatch) -> None:
+    def fail_if_called(*args: object, **kwargs: object) -> None:
+        raise AssertionError("sortedness validation should be opt-in")
+
+    monkeypatch.setattr(partition, "_require_sorted", fail_if_called)
+    assert partition.find_median_sorted_arrays([1, 3], [2]) == 2.0
+    assert partition.trace_median_sorted_arrays([1, 3], [2])[-1].valid
+
+
+def test_opt_in_sortedness_validation_rejects_unsorted_inputs() -> None:
+    with pytest.raises(ValueError, match="nums1 must be sorted"):
+        find_median_sorted_arrays([2, 1], [3], validate=True)
+    with pytest.raises(ValueError, match="nums2 must be sorted"):
+        trace_median_sorted_arrays([1], [3, 2], validate=True)
 
 
 def test_empty_inputs_raise_consistently() -> None:
@@ -121,8 +138,6 @@ def test_empty_inputs_raise_consistently() -> None:
 
 
 def test_sorted_public_contract_rejects_unsorted_inputs() -> None:
-    with pytest.raises(ValueError, match="sorted"):
-        find_median_sorted_arrays([2, 1], [3])
     with pytest.raises(ValueError, match="sorted"):
         median_by_partial_merge([2, 1], [3])
     with pytest.raises(ValueError, match="sorted"):

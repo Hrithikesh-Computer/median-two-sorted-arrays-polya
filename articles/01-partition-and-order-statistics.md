@@ -149,7 +149,11 @@ Too far right | `left1 > right2` | Too many values from `nums1` are on the left 
 
 As `i` increases, `left1` rises and `right2` falls. Once a cut is too far right, every larger cut is too far right too. Likewise, once a cut is too far left, every smaller cut is too far left. So the cuts are ordered: **too far left → valid (possibly a range) → too far right**. That is the monotonic pattern that lets us test the midpoint and discard half the options.
 
-Search `i` from `0` to `m`, giving `O(log(min(m, n)))` time. Keeping `nums1` shorter ensures `j` stays within `nums2`. At an array edge, use `-inf` or `+inf` for the missing boundary value; the same checks still work.
+Search `i` from `0` to `m`, giving `O(log(min(m, n)))` time when sortedness
+is the caller's precondition. Keeping `nums1` shorter ensures `j` stays within
+`nums2`. At an array edge, use `-inf` or `+inf` for the missing boundary
+value; the same checks still work. The implementation's optional
+`validate=True` mode scans the inputs first and therefore costs `O(m+n)`.
 
 ### 4. Small cases as a checklist
 
@@ -250,7 +254,8 @@ access is available: `O(log(min(m,n)))` time and `O(1)` auxiliary space.
 ## 4. Look Back
 
 - **Stress test passed?** The companion test suite includes 250 seeded differential cases against the linear merge reference, plus empty-side and duplicate cases.
-- **Time / space complexity:** `O(log(min(m,n)))` time and `O(1)` auxiliary space.
+- **Time / space complexity:** `O(log(min(m,n)))` time and `O(1)` auxiliary
+  space when sortedness is assumed; optional input validation adds `O(m+n)`.
 - **Boundary sentinels:** Use infinities for missing partition values rather than fixed-magnitude integers, so valid inputs are not mistaken for sentinels.
 - **Why it is correct:** A valid partition puts the left half of the combined sorted order on the left of both cut points. Binary search moves the cut in the shorter array until the two cross-boundary inequalities hold; the median is the greatest left value, or the average of that and the least right value.
 - **Alternative solutions:**

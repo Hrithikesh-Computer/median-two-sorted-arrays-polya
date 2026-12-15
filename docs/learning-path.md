@@ -20,9 +20,10 @@ assumption requires a different solution.
 5. Recall one invariant and one edge case without looking.
 
 For a repository-native textual partition trace, call
-`trace_median_sorted_arrays(nums1, nums2)`. Each frame reports `i`, `j`, the
-four boundary values, whether the cut is valid, and whether the next move goes
-left or right. The trace does not construct a merged array.
+`trace_median_sorted_arrays(nums1, nums2)`. It returns typed `PartitionStep`
+records with `i`, `j`, the four boundary values, validity, and search
+direction. Sortedness is a precondition; pass `validate=True` to scan-check
+both inputs. The default trace does not construct a merged array.
 
 ## Route B - Pólya Investigator
 

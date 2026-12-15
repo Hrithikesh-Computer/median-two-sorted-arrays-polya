@@ -98,6 +98,11 @@ organized by input and update model; `tests/` validates the public API and
 reference implementations, while `articles/` provides the explanatory layer.
 The package has no runtime dependencies beyond the Python standard library.
 
+The binary-partition API assumes sorted inputs and does not scan them by
+default: its search is `O(log(min(m,n)))`. Pass `validate=True` to scan-check
+sortedness at an additional `O(m+n)` cost. Its trace returns typed
+`PartitionStep` records, produced by the same search generator as the solver.
+
 For learning, the static two-array path progresses from a fully materialized
 merge, to partial merge, to recursive kth-rank elimination, and finally to the
 shorter-array binary partition.
@@ -110,8 +115,9 @@ submodules); the shims are retained to avoid breaking existing scripts.
 
 Unless an article says otherwise:
 
-- Numeric inputs are ordered ascending and duplicates count as separate
+- Integer inputs are ordered ascending and duplicates count as separate
   observations.
+- Floating-point inputs (including NaN) are outside the base API contract.
 - At least one value is present.
 - The conventional even-length median is the arithmetic mean of the two
   central values.
