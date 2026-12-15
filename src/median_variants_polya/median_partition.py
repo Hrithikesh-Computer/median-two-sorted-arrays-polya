@@ -1,10 +1,12 @@
-from ._numeric import _mean_of_two_ints
+from ._numeric import _mean_of_two_ints, _require_sorted
 
 
 def trace_median_sorted_arrays(nums1: list[int], nums2: list[int]) -> list[dict[str, int | float | str | bool]]:
     """Trace the partition-search decisions without changing the median contract."""
     if not nums1 and not nums2:
         raise ValueError("the median of two empty arrays is undefined")
+    _require_sorted(nums1, "nums1")
+    _require_sorted(nums2, "nums2")
     if len(nums1) > len(nums2):
         nums1, nums2 = nums2, nums1
 
@@ -52,6 +54,8 @@ def find_median_sorted_arrays(nums1: list[int], nums2: list[int]) -> float:
     """
     if not nums1 and not nums2:
         raise ValueError("the median of two empty arrays is undefined")
+    _require_sorted(nums1, "nums1")
+    _require_sorted(nums2, "nums2")
     if len(nums1) > len(nums2):
         nums1, nums2 = nums2, nums1
 

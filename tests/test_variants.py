@@ -120,6 +120,21 @@ def test_empty_inputs_raise_consistently() -> None:
         extremes_two_sorted([], [])
 
 
+def test_sorted_public_contract_rejects_unsorted_inputs() -> None:
+    with pytest.raises(ValueError, match="sorted"):
+        find_median_sorted_arrays([2, 1], [3])
+    with pytest.raises(ValueError, match="sorted"):
+        median_by_partial_merge([2, 1], [3])
+    with pytest.raises(ValueError, match="sorted"):
+        kth_smallest_two_sorted([2, 1], [3], 2)
+    with pytest.raises(ValueError, match="sorted"):
+        kth_smallest_two_sorted_by_elimination([2, 1], [3], 2)
+    with pytest.raises(ValueError, match="sorted"):
+        rank_bounds([2, 1], [3], 2)
+    with pytest.raises(ValueError, match="sorted"):
+        kth_smallest_k_sorted_arrays([[2, 1]], 1)
+
+
 def test_seeded_rank_differential() -> None:
     rng = random.Random(4004)
     for _ in range(250):
@@ -185,6 +200,10 @@ def test_many_sorted_inputs_and_forward_iterators() -> None:
     assert median_from_sorted_iterables(iter([1, 3]), iter([2, 4]), 2, 2) == 2.5
     with pytest.raises(ValueError):
         median_from_sorted_iterables(iter([1]), iter([]), 2, 0)
+    with pytest.raises(ValueError, match="declared length"):
+        median_from_sorted_iterables(iter([1, 2]), iter([]), 1, 0)
+    with pytest.raises(ValueError, match="sorted"):
+        median_from_sorted_iterables(iter([2, 1]), iter([]), 2, 0)
 
 
 def test_full_merge_baseline_is_inspectable() -> None:

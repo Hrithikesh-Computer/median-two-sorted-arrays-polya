@@ -4,7 +4,7 @@ from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Sequence
 from math import ceil, floor
 
-from ._numeric import _mean_of_two_ints
+from ._numeric import _mean_of_two_ints, _require_sorted
 
 
 def median_by_partial_merge(nums1: Sequence[int], nums2: Sequence[int]) -> float:
@@ -12,6 +12,8 @@ def median_by_partial_merge(nums1: Sequence[int], nums2: Sequence[int]) -> float
     total = len(nums1) + len(nums2)
     if total == 0:
         raise ValueError("the median of two empty arrays is undefined")
+    _require_sorted(nums1, "nums1")
+    _require_sorted(nums2, "nums2")
 
     middle = total // 2
     i = j = 0
@@ -37,6 +39,8 @@ def kth_smallest_two_sorted(nums1: Sequence[int], nums2: Sequence[int], k: int) 
     """Select a one-based rank from ascending integer arrays by binary-searching a cut."""
     if not 1 <= k <= len(nums1) + len(nums2):
         raise ValueError("k must be between 1 and the combined length")
+    _require_sorted(nums1, "nums1")
+    _require_sorted(nums2, "nums2")
     if len(nums1) > len(nums2):
         nums1, nums2 = nums2, nums1
 
@@ -71,6 +75,8 @@ def kth_smallest_two_sorted_by_elimination(nums1: Sequence[int], nums2: Sequence
     """Select a one-based rank by recursively discarding an impossible prefix."""
     if not 1 <= k <= len(nums1) + len(nums2):
         raise ValueError("k must be between 1 and the combined length")
+    _require_sorted(nums1, "nums1")
+    _require_sorted(nums2, "nums2")
 
     def select(start1: int, start2: int, rank: int) -> int:
         if start1 == len(nums1):
@@ -143,6 +149,8 @@ def extremes_two_sorted(nums1: Sequence[int], nums2: Sequence[int]) -> tuple[int
     """Return minimum and maximum from ascending inputs."""
     if not nums1 and not nums2:
         raise ValueError("at least one value is required")
+    _require_sorted(nums1, "nums1")
+    _require_sorted(nums2, "nums2")
     first_values = [array[0] for array in (nums1, nums2) if array]
     last_values = [array[-1] for array in (nums1, nums2) if array]
     return min(first_values), max(last_values)
@@ -150,6 +158,8 @@ def extremes_two_sorted(nums1: Sequence[int], nums2: Sequence[int]) -> tuple[int
 
 def rank_bounds(nums1: Sequence[int], nums2: Sequence[int], target: int | float) -> tuple[int, int]:
     """Return counts below and at-or-below a numeric target in ascending inputs."""
+    _require_sorted(nums1, "nums1")
+    _require_sorted(nums2, "nums2")
     return (
         bisect_left(nums1, target) + bisect_left(nums2, target),
         bisect_right(nums1, target) + bisect_right(nums2, target),
@@ -183,6 +193,10 @@ def kth_smallest_two_sorted_by_key(
     """Select records by a shared sortable key; both inputs must be key-sorted."""
     if not 1 <= k <= len(items1) + len(items2):
         raise ValueError("k must be between 1 and the combined length")
+    if any(key(items1[index]) > key(items1[index + 1]) for index in range(len(items1) - 1)):
+        raise ValueError("items1 must be sorted by key in non-decreasing order")
+    if any(key(items2[index]) > key(items2[index + 1]) for index in range(len(items2) - 1)):
+        raise ValueError("items2 must be sorted by key in non-decreasing order")
     if len(items1) > len(items2):
         items1, items2 = items2, items1
 

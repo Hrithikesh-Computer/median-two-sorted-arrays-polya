@@ -1,8 +1,10 @@
-from ._numeric import _mean_of_two_ints
+from ._numeric import _mean_of_two_ints, _require_sorted
 
 
 def merge_sorted_arrays(nums1: list[int], nums2: list[int]) -> list[int]:
     """Return the full merge of two ascending integer arrays."""
+    _require_sorted(nums1, "nums1")
+    _require_sorted(nums2, "nums2")
     merged: list[int] = []
     i = j = 0
     while i < len(nums1) and j < len(nums2):

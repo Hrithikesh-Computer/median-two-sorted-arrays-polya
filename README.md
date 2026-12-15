@@ -128,7 +128,8 @@ share one implementation; they are not duplicated as separate solutions.
 Every algorithm documents its input contract and complexity. Add focused
 examples plus a differential test against a simple reference where possible.
 Run pytest and Ruff locally before opening a pull request; CI runs the same
-checks on Python 3.12 and 3.13.
+checks on Python 3.12 and 3.13. CI also builds a wheel and imports its public
+package and legacy compatibility modules from a fresh virtual environment.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for repository-specific variant,
 documentation, and validation requirements.
