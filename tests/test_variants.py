@@ -3,9 +3,6 @@ from itertools import combinations_with_replacement
 
 import pytest
 
-from access_variants import kth_smallest_k_sorted_arrays as legacy_kth_smallest_k_sorted_arrays
-from median_partition import find_median_sorted_arrays as legacy_find_median
-from median_variants import median_by_partial_merge as legacy_partial_merge
 from median_variants_polya import (
     MedianCollection,
     TwoHeapMedianCollection,
@@ -40,9 +37,6 @@ from median_variants_polya import (
     weighted_median_two_sorted,
 )
 from median_variants_polya.merge_reference import find_median_sorted_arrays as merge_median
-from merge_reference import median_by_full_merge as legacy_full_merge
-from merge_reference import merge_sorted_arrays as legacy_merge_sorted_arrays
-from selection_variants import kth_smallest_two_sorted_by_elimination as legacy_kth_by_elimination
 
 
 def test_base_median_implementations_agree() -> None:
@@ -54,8 +48,6 @@ def test_base_median_implementations_agree() -> None:
     ]
     for left, right, expected in examples:
         assert find_median_sorted_arrays(left, right) == expected
-        assert legacy_find_median(left, right) == expected
-        assert legacy_partial_merge(left, right) == expected
         assert median_by_partial_merge(left, right) == expected
         assert merge_median(left, right) == expected
 
@@ -188,7 +180,6 @@ def test_kth_selection_across_many_sorted_arrays() -> None:
             assert kth_largest_k_sorted_arrays(arrays, len(merged) - rank + 1) == expected
 
     arrays = [[], [1, 3], [], [2]]
-    assert legacy_kth_smallest_k_sorted_arrays(arrays, 2) == 2
     with pytest.raises(ValueError):
         kth_smallest_k_sorted_arrays(arrays, 0)
     with pytest.raises(ValueError):
@@ -208,11 +199,8 @@ def test_many_sorted_inputs_and_forward_iterators() -> None:
 
 def test_full_merge_baseline_is_inspectable() -> None:
     assert merge_sorted_arrays([1, 3], [2, 4]) == [1, 2, 3, 4]
-    assert legacy_merge_sorted_arrays([1, 3], [2, 4]) == [1, 2, 3, 4]
     assert merge_sorted_arrays([], []) == []
     assert median_by_full_merge([1, 2], [3, 4]) == 2.5
-    assert legacy_full_merge([1, 2], [3, 4]) == 2.5
-    assert legacy_kth_by_elimination([1, 3], [2, 4], 3) == 3
 
 
 def test_large_finite_midpoints_do_not_overflow() -> None:
