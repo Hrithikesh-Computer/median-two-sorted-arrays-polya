@@ -5,6 +5,35 @@ A focused companion to the Median of Two Sorted Arrays article in
 It groups synonymous prompts together and studies each genuinely different
 task with Pólya's four steps: **Understand, Plan, Carry Out, Look Back**.
 
+## Start here
+
+This repository teaches two separate skills:
+
+1. recognize which problem a wording describes;
+2. derive and verify an algorithm for that contract.
+
+Choose a route:
+
+- **Quick Quest:** [the learning path](docs/learning-path.md) — recognize the
+  task, make a tiny prediction, then trace the core partition.
+- **Pólya Investigator:** [the core article](articles/01-partition-and-order-statistics.md)
+  — understand, plan, carry out, and look back.
+- **Adversarial Tester:** [the bug museum](docs/bug-museum.md) — find the
+  smallest input that exposes an incorrect partition or edge-case assumption.
+- **Transfer Architect:** [the recognition catalogue](docs/problem-recognition.md)
+  — separate equivalent prompts from changed outputs, constraints, and access models.
+- **Partition Dojo:** [the partition laboratory](docs/partition-lab.md)
+  — predict cuts, boundaries, invalid partitions, and search direction.
+- **Transfer Map:** [what transfers and what breaks](docs/transfer-map.md)
+  — compare k-th selection, multiple arrays, streaming, weighted, and dynamic data.
+- **Mental Models:** [seven representations of the partition](docs/mental-models.md)
+  — connect merge, rank, cut, sentinel, search, and proof views.
+- **Test Laboratory:** [edge-case and differential-testing map](docs/test-laboratory.md)
+  — match each test category to the assumption or defect it checks.
+
+The [complete learning map](docs/learning-path.md) includes prerequisites,
+completion checks, exercises, and next steps.
+
 ## What is here
 
 | Article | Distinct problems |
@@ -58,6 +87,7 @@ src/
   merge_reference.py            # legacy import shim
 tests/                          # behavior and differential tests
 articles/                       # explanations linked to implementation
+docs/                           # learning paths and learner-facing exercises
 ```
 
 The `src/` layout ensures tests and local tooling exercise the same installed
@@ -99,3 +129,6 @@ Every algorithm documents its input contract and complexity. Add focused
 examples plus a differential test against a simple reference where possible.
 Run pytest and Ruff locally before opening a pull request; CI runs the same
 checks on Python 3.12 and 3.13.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for repository-specific variant,
+documentation, and validation requirements.

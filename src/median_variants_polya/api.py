@@ -16,7 +16,7 @@ from .data_quality_variants import (
     median_with_mixed_directions,
 )
 from .dynamic_variants import MedianCollection, TwoHeapMedianCollection, sliding_window_medians
-from .median_partition import find_median_sorted_arrays
+from .median_partition import find_median_sorted_arrays, trace_median_sorted_arrays
 from .merge_reference import median_by_full_merge, merge_sorted_arrays
 from .selection_variants import (
     central_records_by_key,
@@ -67,6 +67,7 @@ __all__ = [
     "quantile_linear",
     "rank_bounds",
     "sliding_window_medians",
+    "trace_median_sorted_arrays",
     "upper_median_two_sorted",
     "weighted_median_two_sorted",
 ]

@@ -259,6 +259,17 @@ access is available: `O(log(min(m,n)))` time and `O(1)` auxiliary space.
 - **Where else can this idea be used?** Partition-based selection, such as finding the `k`th value across two sorted arrays; more broadly, binary search over a parameter with a monotonic feasibility check, such as capacity or threshold problems.
 - **Re-solve dates:** +1 week / +1 month / +3 months
 
+## Learning navigation
+
+- For an alternate route and completion checklist, use the
+  [learning path](../docs/learning-path.md).
+- For a cut-by-cut exercise, use the
+  [partition laboratory](../docs/partition-lab.md).
+- For smallest-counterexample practice, use the
+  [bug museum](../docs/bug-museum.md).
+- For changed assumptions, use the
+  [transfer map](../docs/transfer-map.md).
+
 ## Related Problems
 
 - [LeetCode 88: Merge Sorted Array](https://github.com/Hrithikesh-Computer/hard-problems-polya/blob/main/leetcode/0088-merge-sorted-array/notes.md) — a linear-time merge provides the direct baseline before avoiding the full merge.

@@ -58,3 +58,9 @@ bound. The code names these policies so the caller can see the assumption.
 | At most `d` positions displaced | Bounded min-heap | `O((N/2+d) log(min(N,d+1)))` time, `O(min(N,d+1))` space |
 | Sorted by key | Partition using key comparisons | `O(log(min(m,n)))` key comparisons |
 | Frequency counts | Cumulative rank scan | `O(u log u)` for `u` distinct values |
+
+## Next
+
+Return to [the recognition catalogue](../docs/problem-recognition.md) to
+classify whether the contract changed, or continue to
+[weighted and changing data](04-weighted-and-changing-data.md).

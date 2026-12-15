@@ -31,6 +31,7 @@ from .api import (
     quantile_linear,
     rank_bounds,
     sliding_window_medians,
+    trace_median_sorted_arrays,
     upper_median_two_sorted,
     weighted_median_two_sorted,
 )
@@ -66,6 +67,7 @@ __all__ = [
     "quantile_linear",
     "rank_bounds",
     "sliding_window_medians",
+    "trace_median_sorted_arrays",
     "upper_median_two_sorted",
     "weighted_median_two_sorted",
 ]

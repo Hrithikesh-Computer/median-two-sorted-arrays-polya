@@ -60,3 +60,8 @@ and the upper heap contains `7, 9`; their roots yield `(4 + 7) / 2 = 5.5`.
 
 Do not use the two-array partition unchanged for repeated updates: it answers
 one static query, not a dynamic data-structure problem.
+
+## Next
+
+Compare these tradeoffs with [approximation and problem boundaries](05-approximation-and-boundaries.md),
+or return to [the transfer map](../docs/transfer-map.md).

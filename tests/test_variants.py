@@ -1,4 +1,5 @@
 import random
+from itertools import combinations_with_replacement
 
 import pytest
 
@@ -34,6 +35,7 @@ from median_variants_polya import (
     quantile_linear,
     rank_bounds,
     sliding_window_medians,
+    trace_median_sorted_arrays,
     upper_median_two_sorted,
     weighted_median_two_sorted,
 )
@@ -56,6 +58,51 @@ def test_base_median_implementations_agree() -> None:
         assert legacy_partial_merge(left, right) == expected
         assert median_by_partial_merge(left, right) == expected
         assert merge_median(left, right) == expected
+
+
+def test_small_partition_matrix_exhaustive_against_merge() -> None:
+    pool = (-1, 0, 1)
+
+    def sorted_inputs(length: int) -> list[list[int]]:
+        return [list(values) for values in combinations_with_replacement(pool, length)]
+
+    for left_length in range(5):
+        for right_length in range(5):
+            for left in sorted_inputs(left_length):
+                for right in sorted_inputs(right_length):
+                    if not left and not right:
+                        continue
+                    merged = sorted(left + right)
+                    middle = len(merged) // 2
+                    expected = float(merged[middle]) if len(merged) % 2 else (merged[middle - 1] + merged[middle]) / 2.0
+                    assert find_median_sorted_arrays(left, right) == expected
+                    assert median_by_full_merge(left, right) == expected
+
+
+def test_partition_trace_teaches_search_direction_and_boundaries() -> None:
+    trace = trace_median_sorted_arrays([1, 2, 3, 10], [4, 5, 6, 7, 8])
+
+    assert len(trace) == 2
+    assert trace[0]["i"] == 2
+    assert trace[0]["j"] == 3
+    assert trace[0]["left1"] == 2
+    assert trace[0]["right1"] == 3
+    assert trace[0]["left2"] == 6
+    assert trace[0]["right2"] == 7
+    assert trace[0]["valid"] is False
+    assert trace[0]["direction"] == "right"
+    assert trace[0]["candidate_count"] == 5
+
+    assert trace[1]["i"] == 3
+    assert trace[1]["j"] == 2
+    assert trace[1]["valid"] is True
+    assert trace[1]["direction"] == "stop"
+
+    empty_trace = trace_median_sorted_arrays([], [8])
+    assert len(empty_trace) == 1
+    assert empty_trace[0]["i"] == 0
+    assert empty_trace[0]["j"] == 1
+    assert empty_trace[0]["valid"] is True
 
 
 def test_empty_inputs_raise_consistently() -> None:

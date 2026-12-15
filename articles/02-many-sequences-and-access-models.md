@@ -75,3 +75,8 @@ floats, or a service that cannot count values at or below a pivot. In those
 cases, a rank-selection protocol or a different access contract is required.
 Treat every remote read as a request in the cost analysis; RAM comparison
 counts alone can be misleading.
+
+## Next
+
+Continue with [input quality and ordering](03-input-order-and-data-quality.md),
+then compare [weighted and changing data](04-weighted-and-changing-data.md).

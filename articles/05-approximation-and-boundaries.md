@@ -65,3 +65,8 @@ measure.
 The practical rule is: first name the requested statistic, ordering, duplicate
 policy, data-access operations, and resource bound. Then choose an algorithm
 whose proof and complexity match that contract.
+
+## Next
+
+Recheck the [problem-recognition catalogue](../docs/problem-recognition.md),
+then practice the invariant in [the partition laboratory](../docs/partition-lab.md).
