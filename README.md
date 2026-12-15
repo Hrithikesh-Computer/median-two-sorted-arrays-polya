@@ -24,10 +24,16 @@ for changed assumptions, use the [problem-recognition catalogue](docs/problem-re
 
 ## Code and tests
 
-- [`src/median_variants_polya/`](src/median_variants_polya/): installable package and public API.
-- [Core partition](src/median_variants_polya/median_partition.py): optimized solution and typed search trace.
-- [Merge reference](src/median_variants_polya/merge_reference.py): readable baseline and differential oracle.
-- [`tests/`](tests/): deterministic, exhaustive, and randomized tests.
+- [`src/median_variants_polya/`](src/median_variants_polya/): installable implementation package.
+- [`api.py`](src/median_variants_polya/api.py): curated public API re-exported by the package.
+- [`median_partition.py`](src/median_variants_polya/median_partition.py): optimal partition solution.
+- [`merge_reference.py`](src/median_variants_polya/merge_reference.py): inspectable full merge and median oracle.
+- [`selection_variants.py`](src/median_variants_polya/selection_variants.py): rank, lower/upper medians, prefix elimination, quantile, partition, and key-based selection.
+- [`access_variants.py`](src/median_variants_polya/access_variants.py): k-way rank selection, iterables, and count-query selection.
+- [`data_quality_variants.py`](src/median_variants_polya/data_quality_variants.py): unsorted, displaced, descending, missing, and frequency inputs.
+- [`weighted_variants.py`](src/median_variants_polya/weighted_variants.py): weighted median.
+- [`dynamic_variants.py`](src/median_variants_polya/dynamic_variants.py): reference and two-heap dynamic medians, plus sliding windows.
+- [`tests/`](tests/): deterministic and randomized tests.
 
 Run from the repository root:
 
@@ -58,6 +64,10 @@ For learning, the static two-array path progresses from a fully materialized
 merge, to partial merge, to recursive kth-rank elimination, and finally to the
 shorter-array binary partition.
 
+The original top-level module imports remain available as small compatibility
+shims. New code should import from `median_variants_polya` (or its focused
+submodules); the shims are retained to avoid breaking existing scripts.
+
 ## Shared assumptions
 
 Unless an article says otherwise:
@@ -81,7 +91,8 @@ share one implementation; they are not duplicated as separate solutions.
 Every algorithm documents its input contract and complexity. Add focused
 examples plus a differential test against a simple reference where possible.
 Run pytest and Ruff locally before opening a pull request; CI runs the same
-checks on Python 3.12 and 3.13 and smoke-tests the built package.
+checks on Python 3.12 and 3.13. CI also builds a wheel and imports its public
+package and legacy compatibility modules from a fresh virtual environment.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for repository-specific variant,
 documentation, and validation requirements.

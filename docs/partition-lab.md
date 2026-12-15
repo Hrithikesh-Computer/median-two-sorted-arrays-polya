@@ -90,13 +90,8 @@ Python infinities, through:
 ```python
 from median_variants_polya import trace_median_sorted_arrays
 
-for step in trace_median_sorted_arrays([1, 2, 3, 10], [4, 5, 6, 7, 8]):
-    print(step.i, step.j, step.valid, step.direction)
+trace_median_sorted_arrays([1, 2, 3, 10], [4, 5, 6, 7, 8])
 ```
-
-`find_median_sorted_arrays` assumes ascending integer inputs and runs in
-`O(log(min(m,n)))` time. Pass `validate=True` when callers need an explicit
-sortedness scan; validation adds `O(m+n)` time.
 
 ## Change Scroll
 

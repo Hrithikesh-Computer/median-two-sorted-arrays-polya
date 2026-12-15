@@ -2,7 +2,6 @@
 
 from .api import (
     MedianCollection,
-    PartitionStep,
     TwoHeapMedianCollection,
     central_records_by_key,
     central_values_two_sorted,
@@ -39,7 +38,6 @@ from .api import (
 
 __all__ = [
     "MedianCollection",
-    "PartitionStep",
     "TwoHeapMedianCollection",
     "central_records_by_key",
     "central_values_two_sorted",

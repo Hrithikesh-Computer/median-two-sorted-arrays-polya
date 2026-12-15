@@ -13,6 +13,16 @@ test = ["pytest>=8", "ruff>=0.11"]
 
 [tool.setuptools]
 package-dir = {"" = "src"}
+py-modules = [
+    "access_variants",
+    "data_quality_variants",
+    "dynamic_variants",
+    "median_partition",
+    "median_variants",
+    "merge_reference",
+    "selection_variants",
+    "weighted_variants",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -32,6 +42,14 @@ select = ["E", "F", "I"]
 [tool.ruff.lint.isort]
 known-first-party = [
     "median_variants_polya",
+    "access_variants",
+    "data_quality_variants",
+    "dynamic_variants",
+    "median_partition",
+    "median_variants",
+    "merge_reference",
+    "selection_variants",
+    "weighted_variants",
 ]
 
 [tool.ruff.format]
