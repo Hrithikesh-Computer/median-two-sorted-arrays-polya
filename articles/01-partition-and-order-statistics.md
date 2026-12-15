@@ -80,11 +80,10 @@ Keep `A = [1, 3, 5, 7, 9]` fixed and grow the second sorted array.
 
 **What changes as the arrays grow?**
 
-Combined size | How to calculate the median
-
-Odd | Take the single value in the exact middle
-
-Even | Average the two values in the middle
+| Combined size | How to calculate the median |
+|:--------------|:-----------------------------|
+| Odd           | Take the single value in the exact middle |
+| Even          | Average the two values in the middle |
 
 **How the individual array sizes affect the total**
 
