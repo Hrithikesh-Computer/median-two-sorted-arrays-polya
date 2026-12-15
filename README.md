@@ -58,10 +58,11 @@ docs/                       # focused learner exercises
 ```
 
 The package has no runtime dependencies beyond the Python standard library.
-The current binary-partition function checks sortedness before searching, so
-its total runtime is `O(m+n)`; the partition search itself takes
-`O(log(min(m,n)))`. The trace currently returns dictionaries and follows the
-same input contract.
+The binary-partition solver trusts sorted input by default and takes
+`O(log(min(m,n)))` time with `O(1)` auxiliary space. The trace shares the
+search and returns typed dictionaries using `O(log(min(m,n)))` output space.
+Pass `validate=True` to either function to check sortedness first, adding
+`O(m+n)` time.
 
 For learning, the static two-array path progresses from a fully materialized
 merge, to partial merge, to recursive kth-rank elimination, and finally to the

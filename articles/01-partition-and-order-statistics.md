@@ -149,7 +149,7 @@ Too far right | `left1 > right2` | Too many values from `nums1` are on the left 
 
 As `i` increases, `left1` rises and `right2` falls. Once a cut is too far right, every larger cut is too far right too. Likewise, once a cut is too far left, every smaller cut is too far left. So the cuts are ordered: **too far left → valid (possibly a range) → too far right**. That is the monotonic pattern that lets us test the midpoint and discard half the options.
 
-The partition search over `i` takes `O(log(min(m, n)))` time. Keeping `nums1` shorter ensures `j` stays within `nums2`. At an array edge, use `-inf` or `+inf` for the missing boundary value; the same checks still work. Runtime sortedness validation is additional `O(m+n)` work.
+The partition search over `i` takes `O(log(min(m, n)))` time. Keeping `nums1` shorter ensures `j` stays within `nums2`. At an array edge, use `-inf` or `+inf` for the missing boundary value; the same checks still work. The implementation trusts sorted input by default; `validate=True` opts into an additional `O(m+n)` sortedness check.
 
 ### 4. Small cases as a checklist
 
@@ -246,13 +246,14 @@ The full merge is easiest to inspect and uses `O(m+n)` time and space. Partial
 merge reads only through the middle but remains linear. Prefix elimination
 selects a requested rank in `O(log k)` time with recursive stack space. The
 partition-search phase takes `O(log(min(m,n)))` time and `O(1)` auxiliary
-space. The current public function also scans both inputs to validate
-sortedness, so its end-to-end runtime is `O(m+n)`.
+space. The public function trusts sorted input by default, so its end-to-end
+runtime is `O(log(min(m,n)))`. Passing `validate=True` adds an `O(m+n)`
+sortedness scan.
 
 ## 4. Look Back
 
 - **Stress test passed?** The companion test suite includes 250 seeded differential cases against the linear merge reference, plus empty-side and duplicate cases.
-- **Time / space complexity:** The current public function validates sortedness in `O(m+n)` time, so that is its overall runtime; its partition-search phase alone is `O(log(min(m,n)))`. Auxiliary space is `O(1)`. To realize logarithmic end-to-end time, sortedness must be a trusted caller precondition rather than rescanned at runtime.
+- **Time / space complexity:** By default, the public function trusts sorted input and runs in `O(log(min(m,n)))` time with `O(1)` auxiliary space. Pass `validate=True` for an `O(m+n)` sortedness check before the search.
 - **Boundary sentinels:** Use infinities for missing partition values rather than fixed-magnitude integers, so valid inputs are not mistaken for sentinels.
 - **Why it is correct:** A valid partition puts the left half of the combined sorted order on the left of both cut points. Binary search moves the cut in the shorter array until the two cross-boundary inequalities hold; the median is the greatest left value, or the average of that and the least right value.
 - **Alternative solutions:**

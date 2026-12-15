@@ -36,6 +36,7 @@ from median_variants_polya import (
     upper_median_two_sorted,
     weighted_median_two_sorted,
 )
+from median_variants_polya import median_partition as median_partition_module
 from median_variants_polya.merge_reference import find_median_sorted_arrays as merge_median
 
 
@@ -97,6 +98,15 @@ def test_partition_trace_teaches_search_direction_and_boundaries() -> None:
     assert empty_trace[0]["valid"] is True
 
 
+def test_partition_search_skips_sortedness_validation_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    def fail_validation(values: list[int], name: str = "array") -> None:
+        raise AssertionError(f"sortedness validation called for {name}: {values!r}")
+
+    monkeypatch.setattr(median_partition_module, "_require_sorted", fail_validation)
+    assert find_median_sorted_arrays([1, 3], [2]) == 2.0
+    assert trace_median_sorted_arrays([1, 3], [2])[-1]["valid"] is True
+
+
 def test_empty_inputs_raise_consistently() -> None:
     with pytest.raises(ValueError, match="empty arrays"):
         find_median_sorted_arrays([], [])
@@ -114,7 +124,9 @@ def test_empty_inputs_raise_consistently() -> None:
 
 def test_sorted_public_contract_rejects_unsorted_inputs() -> None:
     with pytest.raises(ValueError, match="sorted"):
-        find_median_sorted_arrays([2, 1], [3])
+        find_median_sorted_arrays([2, 1], [3], validate=True)
+    with pytest.raises(ValueError, match="sorted"):
+        trace_median_sorted_arrays([2, 1], [3], validate=True)
     with pytest.raises(ValueError, match="sorted"):
         median_by_partial_merge([2, 1], [3])
     with pytest.raises(ValueError, match="sorted"):
