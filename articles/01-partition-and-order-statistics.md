@@ -31,6 +31,11 @@ The cut is valid exactly when `left1 <= right2` and `left2 <= right1`. A
 violated inequality indicates which way to move `i`. The cuts are monotonic,
 so half the candidates can be discarded after each check.
 
+For example, with `[1, 4, 7]` and `[2, 3, 8, 9]`, the combined left side
+needs four values. A cut at `i = 2`, `j = 2` gives left boundary values `4`
+and `3`, and right boundary values `7` and `8`. Both cross-boundary
+inequalities hold, so the odd-length median is `max(4, 3) = 4`.
+
 ## Carry Out
 
 The production implementation is
@@ -54,7 +59,7 @@ else:
 ```
 
 [`merge_reference.py`](../merge_reference.py) contains the simple baseline.
-[`median_variants.py`](../median_variants.py) implements the partial merge,
+[`selection_variants.py`](../selection_variants.py) implements the partial merge,
 `kth_smallest_two_sorted`, `kth_largest_two_sorted`,
 `central_values_two_sorted`, `rank_bounds`, `extremes_two_sorted`, and
 `quantile_linear`.
@@ -75,6 +80,8 @@ not interchangeable with every statistical package's percentile definition.
 For records, there is no meaningful arithmetic average. Use the record's
 ordering key to select a central record or the two central records:
 `central_records_by_key` provides that behavior.
+If keys tie, either tied record can satisfy the selected rank; callers
+needing stable tie-breaking should include a unique secondary key.
 
 ## Look Back
 

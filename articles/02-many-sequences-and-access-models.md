@@ -31,12 +31,13 @@ domain for the first `x` whose count reaches the desired rank.
 
 ## Carry Out
 
-[`median_variants.py`](../median_variants.py) contains:
+The implementations are split by concern:
 
-- `median_k_sorted_arrays`: heap-based selection across sorted arrays.
-- `median_from_sorted_iterables`: forward merge with caller-supplied lengths.
-- `kth_value_by_distributed_counts` and `median_by_distributed_counts`:
-  exact rank search over a bounded integer domain.
+- [`access_variants.py`](../access_variants.py) contains:
+  - `median_k_sorted_arrays`: heap-based selection across sorted arrays.
+  - `median_from_sorted_iterables`: forward merge with caller-supplied lengths.
+  - `kth_value_by_distributed_counts` and `median_by_distributed_counts`:
+    exact rank search over a bounded integer domain.
 
 A local stand-in for the distributed count service:
 
@@ -50,6 +51,9 @@ def count_at_most(pivot: int) -> int:
 
 median = median_by_distributed_counts(count_at_most, 4, 1, 9)
 ```
+
+The exact result is `3.0`: three observations are at most `3`, making `3`
+the first value whose cumulative count reaches either central rank.
 
 The callback represents one aggregate request: each partition counts locally,
 then the counts are summed. The real distributed implementation must define

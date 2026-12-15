@@ -36,7 +36,7 @@ should not be presented as interchangeable exact-median implementations.
 ## Carry Out
 
 `median_by_distributed_counts` in
-[`median_variants.py`](../median_variants.py) is an exact, executable example
+[`access_variants.py`](../access_variants.py) is an exact, executable example
 under the bounded-integer/count-query contract. It finds each central rank
 with a monotone predicate:
 

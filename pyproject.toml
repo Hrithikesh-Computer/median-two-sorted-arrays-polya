@@ -9,10 +9,19 @@ description = "Pólya-style study of median and order-statistic variants"
 requires-python = ">=3.12"
 
 [project.optional-dependencies]
-test = ["pytest>=8"]
+test = ["pytest>=8", "ruff>=0.11"]
 
 [tool.setuptools]
-py-modules = ["median_partition", "median_variants", "merge_reference"]
+py-modules = [
+    "access_variants",
+    "data_quality_variants",
+    "dynamic_variants",
+    "median_partition",
+    "median_variants",
+    "merge_reference",
+    "selection_variants",
+    "weighted_variants",
+]
 
 [tool.pytest.ini_options]
 python_files = ["test_*.py"]
@@ -27,7 +36,16 @@ target-version = "py312"
 select = ["E", "F", "I"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["median_partition", "median_variants", "merge_reference"]
+known-first-party = [
+    "access_variants",
+    "data_quality_variants",
+    "dynamic_variants",
+    "median_partition",
+    "median_variants",
+    "merge_reference",
+    "selection_variants",
+    "weighted_variants",
+]
 
 [tool.ruff.format]
 quote-style = "double"

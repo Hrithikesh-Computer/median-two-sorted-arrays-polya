@@ -1,5 +1,11 @@
 def find_median_sorted_arrays(nums1: list[int], nums2: list[int]) -> float:
-    """Return the median of two sorted arrays in O(log(min(m, n))) time."""
+    """Return the median of ascending integer arrays in logarithmic time.
+
+    The arrays must be sorted in non-decreasing order. The result is a float,
+    so its magnitude must fit the platform's finite floating-point range.
+    """
+    if not nums1 and not nums2:
+        raise ValueError("the median of two empty arrays is undefined")
     if len(nums1) > len(nums2):
         nums1, nums2 = nums2, nums1
 

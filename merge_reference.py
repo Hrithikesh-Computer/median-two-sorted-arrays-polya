@@ -1,5 +1,7 @@
 def find_median_sorted_arrays(nums1: list[int], nums2: list[int]) -> float:
     """Return the median using a straightforward merge for stress testing."""
+    if not nums1 and not nums2:
+        raise ValueError("the median of two empty arrays is undefined")
     merged: list[int] = []
     i = j = 0
     while i < len(nums1) and j < len(nums2):

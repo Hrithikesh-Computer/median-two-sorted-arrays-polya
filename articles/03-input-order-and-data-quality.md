@@ -24,7 +24,7 @@ record type, or missing-value policy is a different contract.
 ## Carry Out
 
 The representative implementations are in
-[`median_variants.py`](../median_variants.py):
+[`data_quality_variants.py`](../data_quality_variants.py):
 
 - `median_unsorted` sorts the combined values.
 - `median_with_mixed_directions` reverses inputs indicated as descending.
@@ -39,6 +39,10 @@ For an element that is at most one position from sorted order, a min-heap needs
 only the next two candidates before emitting the next value. The general
 `d`-displaced implementation uses a heap of at most `d+1` candidates and
 consumes only through the middle.
+
+For `[2, 1, 3, 5, 4, 6]` with `d = 1`, the heap emits `1, 2, 3, 4` before
+stopping. Those are exactly the two central ranks, so their mean is `3.5`;
+there is no need to order the remaining suffix.
 
 ## Look Back
 

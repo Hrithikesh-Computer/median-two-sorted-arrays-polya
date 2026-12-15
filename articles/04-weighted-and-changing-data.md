@@ -17,17 +17,19 @@ the first value whose cumulative weight is at least half the total.
   read after each mutation. A sorted Python list is simple, though insertion
   and deletion are `O(n)`.
 - **Sliding window:** remove the outgoing value, insert the incoming value,
-  then read the center. For large windows, use two heaps with lazy deletion or
-  an order-statistics tree instead of a flat sorted list.
+  then read the center. Two heaps with lazy deletion keep inserts and removals
+  logarithmic amortized; a sorted list is useful as a simple baseline.
 
 ## Carry Out
 
-[`median_variants.py`](../median_variants.py) implements:
+[`weighted_variants.py`](../weighted_variants.py) and
+[`dynamic_variants.py`](../dynamic_variants.py) implement:
 
 - `weighted_median_two_sorted`, with positive integer weights and ascending
   value order.
 - `MedianCollection`, with `add`, `remove`, and `median`.
-- `sliding_window_medians`, using a sorted list for clarity.
+- `TwoHeapMedianCollection`, with lazy deletion and periodic heap rebuilding.
+- `sliding_window_medians`, using the two-heap collection.
 
 The sorted-list update pattern is:
 
@@ -47,10 +49,14 @@ The weighted algorithm is linear in the number of weighted entries when both
 inputs are already sorted. Exact-half ties can admit multiple valid weighted
 medians; this contract selects the lower value.
 
-For a window of width `w`, the included sorted-list implementation takes
-`O(nw)` time and `O(w)` space over `n` input values. A two-heap implementation
-can support online median queries in logarithmic update time, but deletions
-need bookkeeping to distinguish stale heap entries from live values.
+For a window of width `w`, the two-heap implementation takes `O(n log w)`
+amortized time and `O(w)` space over `n` input values. Lazy deletion
+bookkeeping distinguishes stale heap entries from live values; rebuilding
+occasionally bounds the accumulation of stale entries. `MedianCollection`
+remains the simpler sorted-list oracle, with `O(nw)` total window-update time.
+
+For example, after inserting `2, 9, 4, 7`, the lower heap contains `2, 4`
+and the upper heap contains `7, 9`; their roots yield `(4 + 7) / 2 = 5.5`.
 
 Do not use the two-array partition unchanged for repeated updates: it answers
 one static query, not a dynamic data-structure problem.
