@@ -1,10 +1,12 @@
 from collections.abc import Iterator
-from typing import Literal, TypedDict
+from dataclasses import dataclass
+from typing import Literal
 
 from ._numeric import _mean_of_two_ints, _require_sorted
 
 
-class PartitionStep(TypedDict):
+@dataclass(frozen=True, slots=True)
+class PartitionStep:
     i: int
     j: int
     candidate_count: int
@@ -42,17 +44,17 @@ def _partition_steps(
         valid = left1 <= right2 and left2 <= right1
         direction: Literal["stop", "left", "right"] = "stop" if valid else ("left" if left1 > right2 else "right")
 
-        yield {
-            "i": i,
-            "j": j,
-            "candidate_count": right - left + 1,
-            "left1": left1,
-            "right1": right1,
-            "left2": left2,
-            "right2": right2,
-            "valid": valid,
-            "direction": direction,
-        }
+        yield PartitionStep(
+            i=i,
+            j=j,
+            candidate_count=right - left + 1,
+            left1=left1,
+            right1=right1,
+            left2=left2,
+            right2=right2,
+            valid=valid,
+            direction=direction,
+        )
 
         if valid:
             return
@@ -92,16 +94,16 @@ def find_median_sorted_arrays(
     """
     total_length = len(nums1) + len(nums2)
     for step in _partition_steps(nums1, nums2, validate=validate):
-        if not step["valid"]:
+        if not step.valid:
             continue
 
-        left_middle = max(step["left1"], step["left2"])
+        left_middle = max(step.left1, step.left2)
         if not isinstance(left_middle, int):
             raise AssertionError("a non-empty left partition must contain an input value")
         if total_length % 2:
             return float(left_middle)
 
-        right_middle = min(step["right1"], step["right2"])
+        right_middle = min(step.right1, step.right2)
         if not isinstance(right_middle, int):
             raise AssertionError("a non-empty right partition must contain an input value")
         return _mean_of_two_ints(left_middle, right_middle)

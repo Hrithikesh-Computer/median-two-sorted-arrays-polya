@@ -70,11 +70,11 @@ from median_variants_polya import find_median_sorted_arrays, trace_median_sorted
 nums1 = [1, 2, 3, 10]
 nums2 = [4, 5, 6, 7, 8]
 trace = trace_median_sorted_arrays(nums1, nums2)
-decisions = [(step["i"], step["j"], step["valid"], step["direction"]) for step in trace]
+decisions = [(step.i, step.j, step.valid, step.direction) for step in trace]
 
 assert decisions == [(2, 3, False, "right"), (3, 2, True, "stop")]
-assert (trace[0]["left2"], trace[0]["right1"]) == (6, 3)
-assert (trace[1]["left1"], trace[1]["left2"]) == (3, 5)
+assert (trace[0].left2, trace[0].right1) == (6, 3)
+assert (trace[1].left1, trace[1].left2) == (3, 5)
 assert find_median_sorted_arrays(nums1, nums2) == 5.0
 print(decisions)
 print(find_median_sorted_arrays(nums1, nums2))

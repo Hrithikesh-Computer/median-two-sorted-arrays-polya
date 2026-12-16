@@ -57,11 +57,13 @@ Data values are ascending integers; duplicates count separately; at least one
 value is required. Odd totals return the central value, while even totals
 return the mean of the two central values. Ranks are one-based. Public median
 results are floats; the inputs and result must fit the platform's finite
-floating-point range. Floating-point data, including NaN and infinities, is
-outside the data-value contract. `rank_bounds` accepts integer or float
-thresholds, including infinities, but rejects NaN. Record keys may be
-integers, floats, or strings when mutually comparable; NaN keys are rejected.
-`quantile_linear` accepts `p` in `[0, 1]` and rejects NaN.
+floating-point range. These are input promises, not full runtime type checks:
+the default partition method does not scan values, and `validate=True` checks
+order only. Floating-point data, including NaN and infinities, is outside the
+data-value contract. `rank_bounds` accepts integer or float thresholds,
+including infinities, but rejects NaN. Record keys may be integers, floats, or
+strings when mutually comparable; NaN keys are rejected. `quantile_linear`
+accepts `p` in `[0, 1]` and rejects NaN.
 
 The default binary-partition median runs in
 `O(1 + log(min(m,n)+1))` time and `O(1)` auxiliary space. Sortedness

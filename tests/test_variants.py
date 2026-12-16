@@ -1,4 +1,5 @@
 import random
+from dataclasses import is_dataclass
 from itertools import combinations_with_replacement
 from statistics import median
 
@@ -111,27 +112,28 @@ def test_small_partition_matrix_exhaustive_against_merge() -> None:
 def test_partition_trace_teaches_search_direction_and_boundaries() -> None:
     trace = trace_median_sorted_arrays([1, 2, 3, 10], [4, 5, 6, 7, 8])
 
+    assert is_dataclass(trace[0])
     assert len(trace) == 2
-    assert trace[0]["i"] == 2
-    assert trace[0]["j"] == 3
-    assert trace[0]["left1"] == 2
-    assert trace[0]["right1"] == 3
-    assert trace[0]["left2"] == 6
-    assert trace[0]["right2"] == 7
-    assert trace[0]["valid"] is False
-    assert trace[0]["direction"] == "right"
-    assert trace[0]["candidate_count"] == 5
+    assert trace[0].i == 2
+    assert trace[0].j == 3
+    assert trace[0].left1 == 2
+    assert trace[0].right1 == 3
+    assert trace[0].left2 == 6
+    assert trace[0].right2 == 7
+    assert trace[0].valid is False
+    assert trace[0].direction == "right"
+    assert trace[0].candidate_count == 5
 
-    assert trace[1]["i"] == 3
-    assert trace[1]["j"] == 2
-    assert trace[1]["valid"] is True
-    assert trace[1]["direction"] == "stop"
+    assert trace[1].i == 3
+    assert trace[1].j == 2
+    assert trace[1].valid is True
+    assert trace[1].direction == "stop"
 
     empty_trace = trace_median_sorted_arrays([], [8])
     assert len(empty_trace) == 1
-    assert empty_trace[0]["i"] == 0
-    assert empty_trace[0]["j"] == 1
-    assert empty_trace[0]["valid"] is True
+    assert empty_trace[0].i == 0
+    assert empty_trace[0].j == 1
+    assert empty_trace[0].valid is True
 
 
 def test_partition_search_skips_sortedness_validation_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -140,7 +142,7 @@ def test_partition_search_skips_sortedness_validation_by_default(monkeypatch: py
 
     monkeypatch.setattr(median_partition_module, "_require_sorted", fail_validation)
     assert find_median_sorted_arrays([1, 3], [2]) == 2.0
-    assert trace_median_sorted_arrays([1, 3], [2])[-1]["valid"] is True
+    assert trace_median_sorted_arrays([1, 3], [2])[-1].valid is True
 
 
 def test_empty_inputs_raise_consistently() -> None:
