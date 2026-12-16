@@ -38,6 +38,20 @@ A tempting shortcut is to average the individual array medians. For
 `[1, 2, 3, 4, 5, 6, 7]` and its median is `4.0`. The individual medians do
 not tell us how many values from each array precede the combined middle rank.
 
+```python
+from statistics import median
+
+from median_variants_polya import find_median_sorted_arrays
+
+left = [1, 2, 3]
+right = [4, 5, 6, 7]
+shortcut = (median(left) + median(right)) / 2
+actual = find_median_sorted_arrays(left, right)
+
+assert (shortcut, actual) == (3.75, 4.0)
+print(shortcut, actual)
+```
+
 Instead, swap the arrays if needed so `nums1` is shorter, and let `m` and `n`
 be their lengths. If the left partition needs `L = (m+n+1)//2` values, choose
 a cut `i` in `nums1`; the complementary cut is forced to be `j = L-i` in
