@@ -1,29 +1,28 @@
 # Contributing
 
-## Add an algorithm variant
+## Add a variant
 
-1. State the input contract, output convention, access model, and assumptions.
-2. Reuse the existing merge implementation as a reference when it matches the
-   variant's contract.
-3. Add focused examples before broad implementation.
-4. Add deterministic edge cases and differential tests where appropriate.
-5. Document time and auxiliary-space complexity using the operations the
-   implementation actually performs.
-6. Link the implementation from the closest article and update the public API
-   only when the function is intended for downstream use.
+1. State the contract before the algorithm: input types and ordering, duplicate
+   handling, rank convention, output, and empty-input behavior. Call out what
+   differs from the base article.
+2. Read the closest implementation and reuse the merge reference when its
+   contract matches.
+3. Give one tempting shortcut a concrete counterexample. Execute it in a
+   runnable example and add a focused regression test.
+4. Add boundary tests and, where practical, fixed-seed differential tests
+   against an independent reference. Preserve the sortedness-validation
+   contract and test that the default partition path does not scan inputs.
+5. Report time and extra space separately. Name the cost driver—comparisons,
+   values read, key calls, I/O, or aggregate requests—and include validation
+   costs.
+6. Document the reasoning in the closest article's Understand / Plan / Carry
+   Out / Look Back sections. Every Python example must include imports and
+   assert or print its stated result. Link to existing explanations instead
+   of repeating them.
+7. Export a function through `api.py` and the package only when it is intended
+   as public API.
 
-## Add a learning page or exercise
-
-1. Answer who the page is for, prior knowledge, the question, learning outcome,
-   and next step.
-2. Separate equivalent prompts, changed constraints, changed outputs, and
-   materially different problems.
-3. Include an objective, expected answer, hint ladder, solution or verification
-   method, reasoning explanation, and common wrong answer where useful.
-4. Verify every example, smallest counterexample, and relative link.
-5. Do not claim a cultural analogy has historical or algorithmic provenance.
-
-## Local validation
+## Run checks
 
 ```text
 python -m pip install -e ".[test]"
@@ -32,4 +31,5 @@ python -m ruff check .
 python -m ruff format --check .
 ```
 
-CI runs pytest and Ruff on Python 3.12 and 3.13.
+CI runs those checks on Python 3.12 and 3.13, then builds and smoke-tests the
+wheel in a clean environment.
