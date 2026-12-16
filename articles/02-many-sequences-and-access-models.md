@@ -107,6 +107,10 @@ def count_at_most(pivot: int) -> int:
     return sum(value <= pivot for part in values_on_partitions for value in part)
 
 
+# Counts around the selected value show when the central ranks are reached.
+assert count_at_most(2) == 1
+assert count_at_most(3) == 3
+
 # Arguments: the count oracle, the total number of values (4),
 # and the inclusive integer domain [1, 9].
 median = median_by_distributed_counts(count_at_most, 4, 1, 9)
