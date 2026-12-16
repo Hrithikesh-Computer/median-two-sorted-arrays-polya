@@ -1,4 +1,5 @@
 import random
+from bisect import bisect_right
 from dataclasses import is_dataclass
 from itertools import combinations_with_replacement
 from statistics import median
@@ -258,6 +259,9 @@ def test_kth_selection_across_many_sorted_arrays() -> None:
 
 def test_many_sorted_inputs_and_forward_iterators() -> None:
     assert median_k_sorted_arrays([[1, 4, 7], [2, 5], [3, 6, 8]]) == 4.5
+    assert median_k_sorted_arrays([[], [5], []]) == 5.0
+    with pytest.raises(ValueError, match="empty arrays"):
+        median_k_sorted_arrays([[], []])
     assert median_from_sorted_iterables(iter([1, 3]), iter([2, 4]), 2, 2) == 2.5
     with pytest.raises(ValueError):
         median_from_sorted_iterables(iter([1]), iter([]), 2, 0)
@@ -316,6 +320,12 @@ def test_changed_order_and_data_quality_contracts() -> None:
         median_from_frequencies({1: 2, 2: -1})
     with pytest.raises(ValueError):
         median_from_frequencies({1: 1.5})
+    with pytest.raises(ValueError, match="no non-missing values"):
+        median_ignoring_missing([None], [])
+    with pytest.raises(ValueError, match="positive total"):
+        median_from_frequencies({})
+    with pytest.raises(ValueError, match="positive total"):
+        median_from_frequencies({1: 0})
 
 
 def test_record_selection_returns_records_not_an_average() -> None:
@@ -331,6 +341,8 @@ def test_record_selection_returns_records_not_an_average() -> None:
 
 def test_weighted_and_distributed_medians() -> None:
     assert weighted_median_two_sorted([(1, 1), (5, 3)], [(3, 2)]) == 3
+    with pytest.raises(ValueError, match="at least one weighted value"):
+        weighted_median_two_sorted([], [])
     with pytest.raises(ValueError):
         weighted_median_two_sorted([(2, 1), (1, 1)], [])
     with pytest.raises(ValueError):
@@ -347,6 +359,15 @@ def test_weighted_and_distributed_medians() -> None:
     assert median_by_distributed_counts(count_at_most, 4, 1, 9) == 3.0
     with pytest.raises(ValueError):
         median_by_distributed_counts(count_at_most, 5, 1, 9)
+    with pytest.raises(ValueError, match="total must be positive"):
+        median_by_distributed_counts(lambda pivot: 0, 0, 1, 9)
+
+    arrays = [[1, 3], [3, 9]]
+
+    def count_from_arrays(pivot: int) -> int:
+        return sum(bisect_right(array, pivot) for array in arrays)
+
+    assert median_by_distributed_counts(count_from_arrays, 4, 1, 9) == 3.0
 
 
 def test_two_heap_collection_matches_sorted_reference_under_updates() -> None:
