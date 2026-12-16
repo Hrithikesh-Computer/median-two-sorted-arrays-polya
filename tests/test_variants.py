@@ -1,5 +1,6 @@
 import random
 from itertools import combinations_with_replacement
+from statistics import median
 
 import pytest
 
@@ -52,6 +53,18 @@ def test_base_median_implementations_agree() -> None:
         assert find_median_sorted_arrays(left, right) == expected
         assert median_by_partial_merge(left, right) == expected
         assert merge_median(left, right) == expected
+
+
+def test_median_of_input_medians_is_not_the_combined_median() -> None:
+    two_arrays = [[1, 2, 3], [4, 5, 6, 7]]
+    local_medians = [median(array) for array in two_arrays]
+    assert median(local_medians) == 3.75
+    assert merge_median(*two_arrays) == 4.0
+
+    many_arrays = [[1, 2, 3], [100], [101]]
+    local_medians = [median(array) for array in many_arrays]
+    assert median(local_medians) == 100
+    assert median_k_sorted_arrays(many_arrays) == 3.0
 
 
 def test_small_partition_matrix_exhaustive_against_merge() -> None:
@@ -170,10 +183,14 @@ def test_central_values_rank_counts_and_quantiles() -> None:
     assert rank_bounds([1, 2, 2], [2, 4], 2) == (1, 4)
     assert rank_bounds([1, 2, 3], [2, 4], 2.5) == (3, 3)
     assert quantile_linear([1, 3], [2, 4], 0.25) == 1.75
+    assert quantile_linear([1, 3], [2, 4], 0) == 1.0
+    assert quantile_linear([1, 3], [2, 4], 1) == 4.0
     with pytest.raises(ValueError):
         quantile_linear([], [], 0.5)
     with pytest.raises(ValueError):
         quantile_linear([1], [], 1.1)
+    with pytest.raises(ValueError):
+        quantile_linear([1], [], float("nan"))
     with pytest.raises(ValueError):
         kth_smallest_two_sorted([1], [], 2)
     assert extremes_two_sorted([2, 4], [1, 5]) == (1, 5)
@@ -264,6 +281,7 @@ def test_large_finite_midpoints_do_not_overflow() -> None:
 
 def test_changed_order_and_data_quality_contracts() -> None:
     assert median_unsorted([5, 1], [4, 2, 3]) == 3.0
+    assert median_k_displaced([2, 1, 3, 5, 4, 6], 0) == 4.0
     assert median_k_displaced([2, 1, 3, 5, 4, 6], 1) == 3.5
     assert median_with_mixed_directions([1, 3, 5], [8, 6, 4], descending2=True) == 4.5
     assert median_ignoring_missing([1, None, 5], [None, 3]) == 3.0
@@ -300,6 +318,8 @@ def test_weighted_and_distributed_medians() -> None:
     def count_at_most(pivot: int) -> int:
         return sum(value <= pivot for value in values)
 
+    assert count_at_most(2) == 1
+    assert count_at_most(3) == 3
     assert median_by_distributed_counts(count_at_most, 4, 1, 9) == 3.0
     with pytest.raises(ValueError):
         median_by_distributed_counts(count_at_most, 5, 1, 9)
@@ -336,6 +356,11 @@ def test_two_heap_median_and_sliding_windows_match_sorted_oracles() -> None:
     empty_collection = TwoHeapMedianCollection()
     with pytest.raises(ValueError):
         empty_collection.median()
+
+    article_example = TwoHeapMedianCollection()
+    for value in [2, 9, 4, 7]:
+        article_example.add(value)
+    assert article_example.median() == 5.5
 
     rebuilding_collection = TwoHeapMedianCollection()
     for value in range(1000):
