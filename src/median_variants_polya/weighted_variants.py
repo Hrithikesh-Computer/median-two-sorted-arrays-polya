@@ -32,4 +32,4 @@ def weighted_median_two_sorted(
         cumulative += weight
         if 2 * cumulative >= total_weight:
             return value
-    raise ValueError("no weighted values were provided")
+    raise AssertionError("positive total weight was not reached during the merge")
