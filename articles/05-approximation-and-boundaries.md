@@ -79,7 +79,9 @@ domain instead.
 
 ## Next
 
-For the bounded count-search implementation, see
-[more sequences and access models](02-many-sequences-and-access-models.md).
-For prompt families, use the
+Previous: [weighted and changing data](04-weighted-and-changing-data.md).
+
+This is the final article. Revisit
+[more sequences and access models](02-many-sequences-and-access-models.md) for
+the exact bounded-count method, or use the
 [problem-recognition catalogue](../docs/problem-recognition.md).

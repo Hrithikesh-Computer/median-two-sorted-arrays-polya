@@ -84,7 +84,8 @@ def find_median_sorted_arrays(
 ) -> float:
     """Return the median of two ascending integer arrays.
 
-    The default search takes O(log(min(m, n))) time and O(1) auxiliary space.
+    The default search takes O(1 + log(min(m, n) + 1)) time and O(1)
+    auxiliary space.
     Sortedness is a caller precondition; ``validate=True`` checks both arrays
     first at an additional O(m+n) cost. The result is a float, so its
     magnitude must fit the platform's finite floating-point range.

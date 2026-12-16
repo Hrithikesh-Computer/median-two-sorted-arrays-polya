@@ -81,7 +81,7 @@ selected. For key-sorted records, let `m` and `n` be the array lengths.
 | Arbitrary order, optionally ignoring `None` | `median_unsorted` / `median_ignoring_missing` | `O(N log N)` worst-case sorting time | `O(N)` |
 | Ascending or descending arrays | `median_with_mixed_directions` | `O(N)` validation and reads | `O(R)` reversed copies |
 | Maximum displacement `d` | `median_k_displaced` | `O(q log(h+1))` heap operations | `O(h)` |
-| Arrays sorted by record key | `kth_smallest_two_sorted_by_key` / `central_records_by_key` | `O(m+n)` key calls for validation; then `O(log(min(m,n)+1))` partition probes | `O(1)` |
+| Arrays sorted by record key | `kth_smallest_two_sorted_by_key` / `central_records_by_key` | `O(m+n)` key calls for validation; then `O(1 + log(min(m,n)+1))` partition probes | `O(1)` |
 | Frequency map with `u` distinct keys | `median_from_frequencies` | `O(u log u)` to sort keys, then a cumulative scan | `O(u)` |
 
 `median_with_mixed_directions` copies only arrays marked descending; its
@@ -101,4 +101,5 @@ For broader prompt families, see the
 
 ## Next
 
+Previous: [more sequences and access models](02-many-sequences-and-access-models.md).
 Continue with [weighted and changing data](04-weighted-and-changing-data.md).

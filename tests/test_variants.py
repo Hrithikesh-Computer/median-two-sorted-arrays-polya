@@ -67,6 +67,28 @@ def test_median_of_input_medians_is_not_the_combined_median() -> None:
     assert median_k_sorted_arrays(many_arrays) == 3.0
 
 
+def test_unweighted_median_is_wrong_for_weighted_observations() -> None:
+    left = [(1, 3)]
+    right = [(5, 1), (7, 1)]
+    shortcut = median([value for value, _ in left + right])
+
+    assert shortcut == 5
+    assert weighted_median_two_sorted(left, right) == 1
+
+
+def test_count_pivot_reaching_rank_is_not_the_selected_value() -> None:
+    values = [1, 4, 9]
+
+    def count_at_most(pivot: int) -> int:
+        return sum(value <= pivot for value in values)
+
+    shortcut = 5 if count_at_most(5) >= 2 else None
+    exact = median_by_distributed_counts(count_at_most, 3, 1, 9)
+
+    assert count_at_most(5) == 2
+    assert (shortcut, exact) == (5, 4.0)
+
+
 def test_small_partition_matrix_exhaustive_against_merge() -> None:
     pool = (-1, 0, 1)
 

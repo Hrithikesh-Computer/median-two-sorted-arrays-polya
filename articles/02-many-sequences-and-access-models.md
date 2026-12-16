@@ -24,7 +24,7 @@ not a universal assumption. Let `N` denote the combined number of values.
 ## Plan
 
 **Seen it before?** Yes, from article 1: the median is a specific rank, and a
-count of "values at or below a cut" is enough to locate it.
+count of values at or below a value-domain pivot is enough to locate it.
 
 **A tempting shortcut that fails.** Take each array's median, then take the
 median of those. For `[1, 2, 3]`, `[100]`, and `[101]`, the individual medians
@@ -53,9 +53,9 @@ of its length.
 unread value from each non-empty array and pop in sorted order through the
 middle rank. The heap uses `O(k)` space rather than materializing an `O(N)`
 merged copy. This is a space improvement, not a time improvement: the merge
-still takes `O(t log k)` to emit `t` values. In this implementation, sortedness
-validation also scans all `N` input values first, so total time is
-`O(N + k + t log k)`.
+still takes `O(k + t log(k+1))` to emit `t` values. In this implementation,
+sortedness validation also scans all `N` input values first, so total time is
+`O(N + k + t log(k+1))`.
 
 **Forward-only inputs.** With known lengths, a two-way merge needs only
 constant state for its two current heads and the central values. The
@@ -76,7 +76,7 @@ be a data value.
 **One algorithm, two oracles.** The count oracle can be built two ways:
 
 - With *random access*, each array answers using a local binary search
-  (`bisect_right`), so `k` arrays cost `O(k log n)` per count query.
+  (`bisect_right`), so `k` arrays cost `O(k log(n+1))` per count query.
 - With *distributed partitions*, each partition counts locally and the
   coordinator sums the results.
 
@@ -146,22 +146,22 @@ timeouts, retries, stale partitions, and request batching.
 ## Look Back
 
 Let `N` be the total number of values, `k` the number of arrays, `r` the
-selected rank, and `t` the number of values emitted by the heap merge. The
-current array APIs validate sortedness, which accounts for the `O(N)` scan in
-the heap rows.
+selected rank, and `t` the number of values emitted by the heap merge. Let `n`
+be the longest array and `D = U-L+1` the number of integers in the declared
+domain. The current array APIs validate sortedness, which accounts for the
+`O(N)` scan in the heap rows.
 
 | Method | Time | Extra space |
 | :--- | :--- | :--- |
-| Heap median | `O(N + k + t log k)` | `O(k)` |
-| Heap rank selection | `O(N + k + r log k)` | `O(k)` |
+| Heap median | `O(N + k + t log(k+1))` | `O(k)` |
+| Heap rank selection | `O(N + k + r log(k+1))` | `O(k)` |
 | Forward merge, two sources | `O(N)` reads | `O(1)` |
-| Count search, random access | `O(k log n · log(U−L+1))` per rank | `O(1)` |
-| Count search, distributed | `O(log(U−L+1))` aggregate requests per rank, plus constant validation requests | `O(1)` coordinator state |
+| Count search, random access | `O(k log(n+1) · (1 + log D))` per rank | `O(1)` |
+| Count search, distributed | `O(1 + log D)` aggregate requests per rank | `O(1)` coordinator state |
 
-Here, `n` is the longest array and `[L, U]` is the known integer domain. An
-even total needs two central ranks, so the count search runs twice for the
-median. In the distributed implementation, each rank search also makes a
-constant number of bound-check requests.
+An even total needs two central ranks, so the count search runs twice for the
+median. The distributed implementation also makes a constant number of
+bound-check requests per median call.
 
 The count method does not apply directly to arbitrary records, unbounded
 floats, or a service that cannot count values at or below a pivot. Those cases

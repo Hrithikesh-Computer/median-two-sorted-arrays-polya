@@ -19,7 +19,7 @@ output, constraints, input model, or assumptions?
 - [Wording families](#wording-families)
 - [Decision tree](#decision-tree)
 - [Counterexamples](#counterexamples)
-- [Prompt multiverse](#prompt-multiverse)
+- [Prompt examples](#prompt-examples)
 - [Hint ladder](#hint-ladder)
 - [Extended wording catalogue](#extended-wording-catalogue)
 
@@ -31,7 +31,7 @@ Extended catalogue sections:
 
 [M. Number of inputs](#m-changes-to-the-number-of-inputs) · [N. Access models](#n-changes-to-the-data-structure-or-access-model) · [O. Sortedness and quality](#o-changes-to-sortedness-or-data-quality) · [P. Dynamic queries](#p-dynamic-and-repeated-query-variants) · [Q. Specialized statistics](#q-weighted-approximate-and-specialized-statistics) · [R. Wording traps](#r-common-wording-traps-and-how-to-interpret-them)
 
-[S. Prompt templates](#s-prompt-templates-for-generating-further-natural-language-variants) · [T. Recognition checklist](#t-a-recognition-checklist-for-any-unfamiliar-prompt) · [U. Core connections](#u-core-connections-to-remember) · [V. Practice prompts](#v-practice-prompts-from-recognition-to-implementation)
+[S. Prompt templates](#s-prompt-templates-for-generating-further-natural-language-variants) · [T. Recognition checklist](#t-a-recognition-checklist-for-any-unfamiliar-prompt) · [U. Core algorithm reference](#u-core-algorithm-reference) · [V. Practice prompts](#v-practice-prompts-from-recognition-to-implementation)
 
 ## Identity checklist
 
@@ -92,7 +92,7 @@ Does the input have exactly two ascending random-access sequences?
   indexed, or streamed access is named.
 - “Approximate median” is under-specified until error and confidence are named.
 
-## Prompt Multiverse
+## Prompt Examples
 
 Classify each prompt before reading the answer. The first answers are given
 for the standard shared contract: ascending arrays, duplicates are separate
@@ -244,12 +244,8 @@ These prompts describe the main invariant of the optimal solution. They are equi
 14. Determine the median from the edges of a valid partition.
 15. Find the balanced partition that exposes the central value(s).
 
-For cut positions `i` and `j`, the left-side count must be correct, and the cross-boundary conditions must hold:
-
-```text
-left1 <= right2
-left2 <= right1
-```
+For the partition invariant and its proof, see
+[the core article](../articles/01-partition-and-order-statistics.md).
 
 ### F. Wording that emphasizes binary search
 The original result is unchanged, but the prompt explicitly points toward the optimal method.
@@ -257,7 +253,7 @@ The original result is unchanged, but the prompt explicitly points toward the op
 1. Find the median using binary search.
 2. Compute the median in logarithmic time.
 3. Find the median in `O(log(m + n))` time.
-4. Find the median in `O(log(min(m, n)))` time.
+4. Find the median in `O(1 + log(min(m, n) + 1))` time.
 5. Use binary search to find the correct partition.
 6. Binary-search the number of elements taken from the first array.
 7. Find the median by searching partition indices rather than values.
@@ -270,7 +266,10 @@ The original result is unchanged, but the prompt explicitly points toward the op
 14. Find the median with logarithmic comparisons and constant extra space.
 15. Design an optimal median algorithm for two sorted random-access arrays.
 
-**Complexity note:** The standard partition algorithm searches the shorter array and takes `O(log(min(m, n)))` time and `O(1)` auxiliary space. This satisfies an `O(log(m + n))` upper bound. The access model matters: linked lists, remote arrays, and disk-backed data do not necessarily support the same cost model.
+**Complexity note:** The core article gives the shorter-array bound,
+`O(1 + log(min(m, n) + 1))` time and `O(1)` auxiliary space. The access model
+matters: linked lists, remote arrays, and disk-backed data do not necessarily
+support the same cost model.
 
 ### G. Wording that changes the returned value or statistic
 These are related selection problems, not exact paraphrases of the original.
@@ -514,8 +513,8 @@ These are extensions with additional definitions or assumptions.
 | “Constant space” | No input-sized extra storage | A few indices and boundary values are generally allowed. |
 | “Find the kth element” | Order-statistic selection | Clarify whether `k` is zero-based or one-based. |
 | “Find the rank” | Position/count relative to a value | Define how duplicates are ranked. |
-| “Lower median” | Lower of the two central values | Do not average unless requested. |
-| “Upper median” | Upper of the two central values | Do not average unless requested. |
+| “Lower median” | Lower of the two central values for an even total | For an odd total, both central ranks coincide. |
+| “Upper median” | Upper of the two central values for an even total | For an odd total, both central ranks coincide. |
 | “Sorted” | Ordered under some comparator | Confirm both arrays use the same ordering. |
 | “All values” | Every occurrence | Do not remove duplicates unless requested. |
 | “Median of two datasets” | Pool both samples | Check whether the populations are intended to be combined. |
@@ -554,16 +553,10 @@ When you see a new wording, ask:
 
 If the answers confirm the original assumptions, recognize the core problem: **binary-search the partition in the shorter sorted array, rather than searching for the median value itself.**
 
-### U. Core connections to remember
+### U. Core algorithm reference
 
-- Median is a special case of an order statistic.
-- The kth-smallest problem generalizes the median problem.
-- A valid partition exposes the central value(s) without constructing the full merged array.
-- Sortedness makes the partition conditions testable using only the four boundary values.
-- Searching the shorter array bounds the search range and keeps the complementary cut valid.
-- Merge-based selection is a useful baseline and a correctness oracle.
-- Data structure, access cost, dynamic updates, duplicate policy, and percentile convention can change the problem.
-- A new story is not necessarily a new algorithm; a new constraint or output requirement often is.
+For the rank definition, partition invariant, proof, and cost analysis, use
+[the core article](../articles/01-partition-and-order-statistics.md).
 
 ### V. Practice prompts: from recognition to implementation
 

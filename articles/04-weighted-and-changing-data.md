@@ -103,5 +103,6 @@ over time.
 
 ## Next
 
+Previous: [input order and data quality](03-input-order-and-data-quality.md).
 Compare these tradeoffs with [approximation and problem boundaries](05-approximation-and-boundaries.md),
 or return to [the transfer map](../docs/transfer-map.md).

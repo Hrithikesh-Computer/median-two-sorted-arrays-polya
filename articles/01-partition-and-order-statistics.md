@@ -13,6 +13,9 @@ the arithmetic mean of its two central values. The public median returns a
 `float`, so its magnitude must fit the platform's finite floating-point range.
 Sortedness is a precondition unless `validate=True` is requested.
 
+For a total of `N` values, the one-based central ranks are `(N+1)//2` and
+`(N+2)//2`; they coincide for odd `N` and are adjacent for even `N`.
+
 This is the series' base contract. Later articles will state when they change
 the number of inputs, access model, ordering, or statistic.
 
@@ -91,9 +94,9 @@ provide comparison implementations.
 | Method | Cost driver | Time | Extra space |
 | :--- | :--- | :--- | :--- |
 | Full merge | Compare and copy all values | `O(m+n)` | `O(m+n)` |
-| Partition, default | Boundary reads and comparisons | `O(log(min(m,n)+1))` | `O(1)` |
+| Partition, default | Boundary reads and comparisons | `O(1 + log(min(m,n)+1))` | `O(1)` |
 | Partition with `validate=True` | Sortedness scan plus cut search | `O(m+n)` | `O(1)` |
-| Partition trace | Cut search and stored steps | `O(log(min(m,n)+1))` | `O(log(min(m,n)+1))` |
+| Partition trace | Cut search and stored steps | `O(1 + log(min(m,n)+1))` | `O(1 + log(min(m,n)+1))` |
 
 The default partition search trusts sorted input; validation adds a full
 `O(m+n)` scan. The trace stores its decisions, unlike the median function,

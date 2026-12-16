@@ -61,9 +61,11 @@ floating-point range. Floating-point data, including NaN and infinities, is
 outside the data-value contract. `rank_bounds` accepts integer or float
 thresholds, including infinities, but rejects NaN. Record keys may be
 integers, floats, or strings when mutually comparable; NaN keys are rejected.
+`quantile_linear` accepts `p` in `[0, 1]` and rejects NaN.
 
-The default binary-partition median runs in `O(log(min(m,n)+1))` time and
-`O(1)` auxiliary space. Sortedness validation is opt-in and adds `O(m+n)`
-time; the trace stores `O(log(min(m,n)+1))` steps.
+The default binary-partition median runs in
+`O(1 + log(min(m,n)+1))` time and `O(1)` auxiliary space. Sortedness
+validation is opt-in and adds `O(m+n)` time; the trace stores
+`O(1 + log(min(m,n)+1))` steps.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to add a variant and run project checks.
