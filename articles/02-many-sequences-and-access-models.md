@@ -2,48 +2,104 @@
 
 ## Understand
 
-There are several distinct problems hidden behind “two sorted lists”:
+Article 1 solved one problem: two sorted, randomly accessible arrays. Change
+the number of sequences or how you can read them, and the problem changes
+with it. The access model is part of the problem statement.
 
-- Several random-access arrays can be queried by index.
-- Linked lists and iterators may only move forward.
-- A file or remote array may support indexed access, but each access has a
-  nontrivial I/O or network cost.
-- A distributed system may provide count queries on each partition rather
-  than the values themselves.
+**Contract.** Unless stated otherwise, inputs are sorted ascending, duplicates
+count separately, values are integers, ranks are one-based, and at least one
+value exists in total. Every sequence may be empty, but not all of them. The
+count-query methods additionally require values within a declared inclusive
+integer domain. Unlike article 1, this article varies both the number of
+sequences and the access operations; random access to exactly two arrays is
+not a universal assumption. Let `N` denote the combined number of values.
 
-The data structure and access cost are part of the problem statement.
+| Access model | What you can do | Typical approach | Cost driver |
+| :--- | :--- | :--- | :--- |
+| `k` random-access arrays | Index any position | Heap merge, or search values with counts | Values read, or comparisons |
+| Linked lists, iterators | Move forward only | Merge forward to the middle rank | Values read |
+| File or remote array | Index, but each read is expensive | Minimize reads, not comparisons | I/O or network requests |
+| Distributed partitions | Ask each partition for `count(values <= x)` | Binary-search the value domain | Aggregate count requests |
 
 ## Plan
 
-For `k` sorted arrays, use a min-heap containing the smallest remaining value
-from each non-empty array. Pop in sorted order until the middle rank. This
-uses `O(k)` heap space and avoids materializing all values.
+**Seen it before?** Yes, from article 1: the median is a specific rank, and a
+count of "values at or below a cut" is enough to locate it.
 
-For forward-only inputs with known lengths, a two-way merge iterator can stop
-at the middle. It uses constant state for two inputs, but may read a linear
-number of values. If an iterator's length is unknown and it cannot be rewound,
-the exact middle rank is not known until the stream ends; buffering or external
-storage is then required.
+**A tempting shortcut that fails.** Take each array's median, then take the
+median of those. For `[1, 2, 3]`, `[100]`, and `[101]`, the individual medians
+are `2`, `100`, and `101`, so their median is `100`. The merged order is
+`[1, 2, 3, 100, 101]`, whose median is `3`. A median alone does not say how
+many values from that array lie below the global middle.
 
-For bounded integer values split across machines, each partition can answer
-`count(values <= x)`. Sum those counts and binary-search the integer value
-domain for the first `x` whose count reaches the desired rank.
+```python
+from statistics import median
+
+from median_variants_polya import median_k_sorted_arrays
+
+arrays = [[1, 2, 3], [100], [101]]
+shortcut = median([median(array) for array in arrays])
+actual = median_k_sorted_arrays(arrays)
+
+assert (shortcut, actual) == (100, 3.0)
+print(shortcut, actual)
+```
+
+The singleton arrays are deliberately far above the first array; taking the
+median of three per-array medians gives each array equal influence regardless
+of its length.
+
+**`k` arrays, simplest correct method.** Keep a min-heap holding the smallest
+unread value from each non-empty array and pop in sorted order through the
+middle rank. The heap uses `O(k)` space rather than materializing an `O(N)`
+merged copy. This is a space improvement, not a time improvement: the merge
+still takes `O(t log k)` to emit `t` values. In this implementation, sortedness
+validation also scans all `N` input values first, so total time is
+`O(N + k + t log k)`.
+
+**Forward-only inputs.** With known lengths, a two-way merge needs only
+constant state for its two current heads and the central values. The
+current iterable implementation validates sortedness and the declared lengths,
+so it consumes both streams fully; it takes `O(N)` reads and `O(1)` state.
+With unknown lengths and no way to rewind, the middle rank is not known until
+the end, so an exact result requires buffering, external storage, or a
+rereadable source.
+
+**Search the value domain with counts.** For bounded integers, define
+`count_at_most(x)` as the number of values `<= x` across all sequences. It is
+non-decreasing, so binary-search the domain for the first `x` whose count
+reaches the target rank. A selected rank value is always a real data value:
+the count only increases at values present in the data. For an even-sized
+input, the median is the mean of the two selected values, which need not itself
+be a data value.
+
+**One algorithm, two oracles.** The count oracle can be built two ways:
+
+- With *random access*, each array answers using a local binary search
+  (`bisect_right`), so `k` arrays cost `O(k log n)` per count query.
+- With *distributed partitions*, each partition counts locally and the
+  coordinator sums the results.
+
+The rank-search logic is identical; only the cost and location of one count
+query differ.
 
 ## Carry Out
 
-The implementations are split by concern:
+The implementations live in
+[`access_variants.py`](../src/median_variants_polya/access_variants.py):
 
-- [`access_variants.py`](../src/median_variants_polya/access_variants.py) contains:
-  - `median_k_sorted_arrays`: heap-based selection across sorted arrays.
-  - `kth_smallest_k_sorted_arrays` and `kth_largest_k_sorted_arrays`: one-based
-    rank selection across any number of sorted arrays.
-  - `median_from_sorted_iterables`: forward merge with caller-supplied lengths.
-  - `kth_value_by_distributed_counts` and `median_by_distributed_counts`:
-    exact rank search over a bounded integer domain.
+- `median_k_sorted_arrays`: heap-based selection across sorted arrays.
+- `kth_smallest_k_sorted_arrays` and `kth_largest_k_sorted_arrays`: one-based
+  rank selection across any number of sorted arrays.
+- `median_from_sorted_iterables`: forward merge with caller-supplied lengths.
+- `kth_value_by_distributed_counts` and `median_by_distributed_counts`: exact
+  rank search over a bounded integer domain.
 
 A local stand-in for the distributed count service:
 
 ```python
+from median_variants_polya import median_by_distributed_counts
+
 values_on_partitions = [[1, 3], [3, 9]]
 
 
@@ -51,32 +107,75 @@ def count_at_most(pivot: int) -> int:
     return sum(value <= pivot for part in values_on_partitions for value in part)
 
 
+# Arguments: the count oracle, the total number of values (4),
+# and the inclusive integer domain [1, 9].
 median = median_by_distributed_counts(count_at_most, 4, 1, 9)
+print(median)  # 3.0
 ```
 
-The exact result is `3.0`: three observations are at most `3`, making `3`
-the first value whose cumulative count reaches either central rank.
+The merged order is `[1, 3, 3, 9]`, so the central ranks are 2 and 3.
+`count_at_most(2)` is `1`, below both ranks, while `count_at_most(3)` is `3`,
+which reaches both. Both rank searches select `3`, so their mean is `3.0`.
 
-The callback represents one aggregate request: each partition counts locally,
-then the counts are summed. The real distributed implementation must define
+The same search works for random-access arrays by swapping the oracle:
+
+```python
+from bisect import bisect_right
+
+from median_variants_polya import median_by_distributed_counts
+
+arrays = [[1, 3], [3, 9]]
+
+
+def count_at_most(pivot: int) -> int:
+    return sum(bisect_right(array, pivot) for array in arrays)
+
+
+# There are 4 values in the inclusive domain [1, 9].
+median = median_by_distributed_counts(count_at_most, 4, 1, 9)
+assert median == 3.0
+print(median)
+```
+
+The same bounded-domain search accepts this local random-access oracle; the
+two arrays each answer with `bisect_right`. The distributed callback above
+stands for one aggregate request, where partitions count locally and the
+counts are summed. A real distributed implementation must also define
 timeouts, retries, stale partitions, and request batching.
 
 ## Look Back
 
-The median heap approach costs `O(t log k)` time for `t` values consumed and
-`O(k)` space. The k-way rank selectors stop after the requested rank, using
-`O(k + r log k)` time and `O(k)` heap space for rank `r`. The forward-only
-approach costs `O(t)` comparisons and `O(1)` state for two sources. A
-bounded-domain count search needs `O(log(U-L+1))` aggregate count requests per
-selected rank, where `[L, U]` is the known integer domain.
+Let `N` be the total number of values, `k` the number of arrays, `r` the
+selected rank, and `t` the number of values emitted by the heap merge. The
+current array APIs validate sortedness, which accounts for the `O(N)` scan in
+the heap rows.
 
-The count-query method does not apply directly to arbitrary records, unbounded
-floats, or a service that cannot count values at or below a pivot. In those
-cases, a rank-selection protocol or a different access contract is required.
-Treat every remote read as a request in the cost analysis; RAM comparison
-counts alone can be misleading.
+| Method | Time | Extra space |
+| :--- | :--- | :--- |
+| Heap median | `O(N + k + t log k)` | `O(k)` |
+| Heap rank selection | `O(N + k + r log k)` | `O(k)` |
+| Forward merge, two sources | `O(N)` reads | `O(1)` |
+| Count search, random access | `O(k log n · log(U−L+1))` per rank | `O(1)` |
+| Count search, distributed | `O(log(U−L+1))` aggregate requests per rank, plus constant validation requests | `O(1)` coordinator state |
+
+Here, `n` is the longest array and `[L, U]` is the known integer domain. An
+even total needs two central ranks, so the count search runs twice for the
+median. In the distributed implementation, each rank search also makes a
+constant number of bound-check requests.
+
+The count method does not apply directly to arbitrary records, unbounded
+floats, or a service that cannot count values at or below a pivot. Those cases
+need a rank-selection protocol or a different access contract. Count every
+remote read as a request in the cost analysis, because RAM comparison counts
+alone can mislead.
+
+**What carries over from article 1:** the median is a rank, ranks can be
+located by counting, and a failed test tells you which way to move. **What
+doesn't:** the partition search relied on random access to both arrays and
+exactly two of them.
 
 ## Next
 
+Previous: [partition and order statistics](01-partition-and-order-statistics.md).
 Continue with [input quality and ordering](03-input-order-and-data-quality.md),
 then compare [weighted and changing data](04-weighted-and-changing-data.md).
