@@ -2,65 +2,103 @@
 
 ## Understand
 
-The standard partition algorithm requires both arrays to be ascending under
-the same ordering. A prompt that changes sortedness, ordering direction,
-record type, or missing-value policy is a different contract.
+Article 1 assumes two ascending arrays. This article changes that promise:
+values may be unsorted, descending, nearly sorted, represented as records,
+missing, or compressed into frequencies.
+
+**Contract.** Values are integers unless records are selected by a key.
+Duplicates count as separate observations; ranks are one-based, and the
+ordinary even-length median averages its two central values. At least one
+usable observation is required. Unlike article 1, sorted ascending input is
+not a universal precondition; each method below requires its own promise.
+
+- `None` is ignored only by `median_ignoring_missing`; it is not imputed.
+- `median_k_displaced` requires the caller's maximum-displacement bound to be
+  true. The function does not verify it.
+- Record selection returns central records, not an average. Equal keys are
+  allowed; use a tie-breaker in the key if record identity must be determined.
+- Frequency counts must be non-negative integers with a positive total.
+
+Empty input, all-missing input, and zero-total frequency maps raise
+`ValueError`.
 
 ## Plan
 
-- **Unsorted data:** sorting is the simplest exact baseline, `O(N log N)`.
-- **Descending data:** reverse each descending input to restore ascending
-  order; this takes linear time and additional storage for the reversed view.
-- **Nearly sorted data:** a heap of size `d+1` can restore order when each
-  element is at most `d` positions from its final sorted position. This is a
-  specific promise, not a generic fix for corrupted data.
-- **Records:** compare a specified key and return central records; averaging
-  records is undefined.
-- **Missing values:** define whether to ignore, impute, or reject them before
-  computing the median.
-- **Frequency tables:** use cumulative counts to reach the central ranks
-  without expanding repeated values.
+**A tempting shortcut that fails.** Treat a nearly sorted sequence as fully
+sorted, or use `d=0` without proving the displacement bound. For
+`[2, 1, 3, 5, 4, 6]`, the true median is `3.5`; the implementation returns
+`4.0` under the false `d=0` promise. The sequence does satisfy `d=1`, which is
+the bound needed by the heap selection method.
+
+The method must match the input promise. Sorting handles arbitrary order.
+Reversing a descending input restores ascending order. A bounded heap can
+select from a sequence only when its displacement guarantee is known. A key
+defines record order; a missing-value policy defines which observations count;
+and a frequency map uses cumulative counts instead of expanding duplicates.
+
+For displacement `d`, before emitting sorted position `p`, the next value must
+be among the first `p+d+1` input items. A min-heap over that prefix therefore
+finds the next value. The median implementation stops after the central rank
+or ranks; it does not restore the full sequence.
 
 ## Carry Out
 
-The representative implementations are in
-[`data_quality_variants.py`](../src/median_variants_polya/data_quality_variants.py):
+[`data_quality_variants.py`](../src/median_variants_polya/data_quality_variants.py)
+implements sorting, mixed directions, bounded-displacement selection,
+missing-value filtering, and frequency counts.
+[`selection_variants.py`](../src/median_variants_polya/selection_variants.py)
+implements key-based rank selection and central-record selection.
 
-- `median_unsorted` sorts the combined values.
-- `median_with_mixed_directions` reverses inputs indicated as descending.
-- `median_k_displaced` uses a heap for a sequence with a stated maximum
-  displacement.
-- `kth_smallest_two_sorted_by_key` and `central_records_by_key` select records
-  from arrays ordered by a shared key.
-- `median_ignoring_missing` explicitly ignores `None`.
-- `median_from_frequencies` accumulates counts in key order.
+The following values are within one position of their sorted positions.
+`d=0` is deliberately incorrect; `d=1` is the valid bound:
 
-For an element that is at most one position from sorted order, a min-heap needs
-only the next two candidates before emitting the next value. The general
-`d`-displaced implementation uses a heap of at most `d+1` candidates and
-consumes only through the middle.
+```python
+from median_variants_polya import median_k_displaced, median_unsorted
 
-For `[2, 1, 3, 5, 4, 6]` with `d = 1`, the heap emits `1, 2, 3, 4` before
-stopping. Those are exactly the two central ranks, so their mean is `3.5`;
-there is no need to order the remaining suffix.
+values = [2, 1, 3, 5, 4, 6]
+assumed_sorted = median_k_displaced(values, 0)
+bounded_heap = median_k_displaced(values, 1)
+sort_reference = median_unsorted(values, [])
+
+assert (assumed_sorted, bounded_heap, sort_reference) == (4.0, 3.5, 3.5)
+print(assumed_sorted, bounded_heap, sort_reference)
+```
+
+The output exposes the failed assumption: a plausible-looking heap result is
+wrong when the supplied displacement bound is false.
 
 ## Look Back
 
-The implementation must not silently invent data-cleaning rules. Ignoring
-missing values changes the population; weighted or repeated observations
-change the rank counts; record keys can tie; and “nearly sorted” must define a
-bound. The code names these policies so the caller can see the assumption.
+Let `N` be the number of input values, `M` the number remaining after ignoring
+missing values, `R` the number of values in inputs explicitly reversed, and
+`u` the number of distinct frequency keys. For a displacement bound `d`, let
+`h = min(N,d+1)` be the heap capacity and
+`q = min(N,floor(N/2)+d+1)` the number of values pushed before the median is
+selected. For key-sorted records, let `m` and `n` be the array lengths.
 
-| Input promise | Central idea | Typical cost |
-|---|---|---:|
-| Unsorted | Sort, then inspect the center | `O(N log N)` time, `O(N)` space |
-| One/both descending | Reverse then partial merge | `O(N)` time and copied values |
-| At most `d` positions displaced | Bounded min-heap | `O((N/2+d) log(min(N,d+1)))` time, `O(min(N,d+1))` space |
-| Sorted by key | Partition using key comparisons | `O(log(min(m,n)))` key comparisons |
-| Frequency counts | Cumulative rank scan | `O(u log u)` for `u` distinct values |
+| Input promise | Method | Time and cost driver | Extra space |
+| :--- | :--- | :--- | :--- |
+| Arbitrary order, optionally ignoring `None` | `median_unsorted` / `median_ignoring_missing` | `O(N log N)` worst-case sorting time | `O(N)` |
+| Ascending or descending arrays | `median_with_mixed_directions` | `O(N)` validation and reads | `O(R)` reversed copies |
+| Maximum displacement `d` | `median_k_displaced` | `O(q log(h+1))` heap operations | `O(h)` |
+| Arrays sorted by record key | `kth_smallest_two_sorted_by_key` / `central_records_by_key` | `O(m+n)` key calls for validation; then `O(log(min(m,n)+1))` partition probes | `O(1)` |
+| Frequency map with `u` distinct keys | `median_from_frequencies` | `O(u log u)` to sort keys, then a cumulative scan | `O(u)` |
+
+`median_with_mixed_directions` copies only arrays marked descending; its
+partial merge still validates the full inputs, so it remains linear time.
+Key-based selection also validates both arrays before its partition search,
+which is why its total cost is linear rather than logarithmic. The bounded
+heap reads only the prefix needed to reach the middle, but its worst-case work
+can still be linear when `d` is large.
+
+**What carries over from article 1:** duplicates remain observations, and the
+ordinary median is determined by the central rank or ranks. **What does not:**
+the two-array partition search cannot be applied unchanged when its ascending
+input precondition is absent.
+
+For broader prompt families, see the
+[problem-recognition catalogue](../docs/problem-recognition.md).
 
 ## Next
 
-Return to [the recognition catalogue](../docs/problem-recognition.md) to
-classify whether the contract changed, or continue to
-[weighted and changing data](04-weighted-and-changing-data.md).
+Continue with [weighted and changing data](04-weighted-and-changing-data.md).
