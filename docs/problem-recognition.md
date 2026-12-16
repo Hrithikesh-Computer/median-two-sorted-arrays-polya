@@ -584,24 +584,9 @@ objective, duplicate handling, ordering, and output convention remain the
 same. Changing any of those can change the mathematical problem.
 
 ### T. A recognition checklist for any unfamiliar prompt
-When you see a new wording, ask:
-
-- Are there exactly two input sequences?
-- Are both sequences sorted under the same ordering?
-- Does the task ask for the median of all occurrences?
-- Do duplicate values count separately?
-- Is the conventional even-length median expected, or are both central values required?
-- Is at least one input guaranteed to be non-empty?
-- Is full merging prohibited or merely unnecessary?
-- What time and auxiliary-space bounds are required?
-- Does the data structure support efficient indexed access?
-- Is this a static query, or can the data change?
-- Does the prompt actually ask for a different rank, quantile, weighted statistic, or number of arrays?
-- Are any domain-specific constraints changing the ordering or meaning of the median?
-
-If the answers confirm the original assumptions, recognize the core problem:
-**binary-search the partition in the shorter sorted array, rather than
-searching for the median value itself.**
+Use the [Identity checklist](#identity-checklist) at the start of this
+catalogue to identify which input, output, or access assumptions the prompt
+changes.
 
 ### U. Core algorithm reference
 
