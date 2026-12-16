@@ -104,8 +104,9 @@ and duplicate cases.
 **What later articles carry over from this base:** the median is a rank, and
 the even-length convention uses both central ranks. **What may not carry over:**
 the two-array partition search depends on two sorted, random-access inputs.
-For cut-by-cut practice, use the [partition laboratory](../docs/partition-lab.md);
-for changed assumptions, use the [problem-recognition catalogue](../docs/problem-recognition.md).
+For failures mapped to regression tests, use the
+[common-failures index](../docs/bug-museum.md); for changed assumptions, use
+the [problem-recognition catalogue](../docs/problem-recognition.md).
 
 ## Next
 

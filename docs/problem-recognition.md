@@ -1,5 +1,8 @@
 # Problem Recognition Catalogue
 
+**Adds:** the repository's single catalogue of prompt wording and contract
+changes; the articles hold the algorithm derivations.
+
 **Audience:** learners deciding whether a prompt is solvable by the base
 partition algorithm.
 
