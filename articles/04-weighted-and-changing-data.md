@@ -2,23 +2,47 @@
 
 ## Understand
 
-A weighted median is not the ordinary median with decorative weights. Each
-value contributes a specified amount of mass. Dynamic and sliding-window
-medians add another change: values are inserted or removed between queries.
+Article 1 assumes one static query over two sorted arrays. Here, weights change
+how many observations each value represents, or values are inserted and
+removed between queries.
 
-Define ties explicitly. This project returns the **lower weighted median**:
-the first value whose cumulative weight is at least half the total.
+**Contract.** Values are integers and duplicates count separately. Weighted
+inputs are ascending `(value, weight)` pairs with positive integer weights;
+at least one pair is required. This article uses the **lower weighted median**:
+the first value whose cumulative weight reaches at least half the total
+weight. For ordinary dynamic medians, every inserted value has weight one,
+ranks are one-based, and an even-sized collection returns the mean of its two
+central values. Empty collections have no median; a sliding-window size must
+be between one and the input length. Unlike article 1, the data may change,
+and weighted ties return a data value rather than the ordinary arithmetic
+mean.
 
 ## Plan
 
-- **Weighted sorted inputs:** merge by value while accumulating weights. The
-  first prefix reaching half the total weight is the lower weighted median.
-- **Repeated updates:** maintain an ordered collection so the center can be
-  read after each mutation. A sorted Python list is simple, though insertion
-  and deletion are `O(n)`.
-- **Sliding window:** remove the outgoing value, insert the incoming value,
-  then read the center. Two heaps with lazy deletion keep inserts and removals
-  logarithmic amortized; a sorted list is useful as a simple baseline.
+**A tempting shortcut that fails.** Take the ordinary median of the distinct
+listed values and ignore their weights. For `(1, 3)`, `(5, 1)`, and `(7, 1)`,
+that shortcut returns `5`, while the lower weighted median is `1`: the three
+copies of `1` already reach half of the total weight.
+
+```python
+from statistics import median
+
+from median_variants_polya import weighted_median_two_sorted
+
+left = [(1, 3)]
+right = [(5, 1), (7, 1)]
+shortcut = median([value for value, _ in left + right])
+actual = weighted_median_two_sorted(left, right)
+
+assert (shortcut, actual) == (5, 1)
+print(shortcut, actual)
+```
+
+For already-sorted weighted inputs, merge by value while accumulating weight.
+For repeated updates, keep an ordered collection; for a sliding window, remove
+the outgoing value and insert the incoming one before reading the median.
+A sorted list is a clear baseline, but its insertions and removals shift
+`O(w)` values in a window of width `w`.
 
 ## Carry Out
 
@@ -31,35 +55,51 @@ the first value whose cumulative weight is at least half the total.
 - `TwoHeapMedianCollection`, with lazy deletion and periodic heap rebuilding.
 - `sliding_window_medians`, using the two-heap collection.
 
-The sorted-list update pattern is:
+This sorted-list example starts with the window `[2, 4, 7]`, removes the
+outgoing `2`, and adds the incoming `9`:
 
 ```python
+from bisect import bisect_left, insort
+from statistics import median
+
+window = [2, 4, 7]
+outgoing_value = 2
+incoming_value = 9
+
 index = bisect_left(window, outgoing_value)
 window.pop(index)
 insort(window, incoming_value)
+
+assert window == [4, 7, 9]
+assert median(window) == 7
+print(window, median(window))
 ```
 
 `bisect_left` finds the location in logarithmic comparisons, but Python list
-shifts still make insertion and removal linear. The simple code is a useful
-reference implementation, not a claim of optimal dynamic performance.
+shifts still make insertion and removal linear.
 
 ## Look Back
 
-The weighted algorithm is linear in the number of weighted entries when both
-inputs are already sorted. Exact-half ties can admit multiple valid weighted
-medians; this contract selects the lower value.
+Let `N` be the number of weighted entries, `n` the number of input values,
+and `w` the sliding-window width.
 
-For a window of width `w`, the two-heap implementation takes `O(n log w)`
-amortized time and `O(w)` space over `n` input values. Lazy deletion
-bookkeeping distinguishes stale heap entries from live values; rebuilding
-occasionally bounds the accumulation of stale entries. `MedianCollection`
-remains the simpler sorted-list oracle, with `O(nw)` total window-update time.
+| Method | Time and cost driver | Extra space |
+| :--- | :--- | :--- |
+| Weighted median | `O(N)` validation and merge reads | `O(1)` |
+| `MedianCollection` update | `O(w)` list shifts; median read `O(1)` | `O(w)` |
+| Two-heap update | `O(log(w+1))` amortized heap operations; stale entries are pruned/rebuilt | `O(w)` |
+| Two-heap sliding windows | `O(n log(w+1))` amortized updates | `O(w)` |
+| Sorted-list sliding-window baseline | `O(nw)` total shifts | `O(w)` |
 
-For example, after inserting `2, 9, 4, 7`, the lower heap contains `2, 4`
-and the upper heap contains `7, 9`; their roots yield `(4 + 7) / 2 = 5.5`.
+The weighted algorithm chooses the lower value when a prefix lands exactly at
+half the weight. The ordinary dynamic median instead averages the two central
+values when the live collection has even size. The two-array partition from
+article 1 solves one static query and does not maintain state across updates.
 
-Do not use the two-array partition unchanged for repeated updates: it answers
-one static query, not a dynamic data-structure problem.
+**What carries over from article 1:** duplicates remain observations, and a
+median is defined by the central rank or ranks. **What changes:** weights
+replace one-observation-per-value, or updates require maintaining those ranks
+over time.
 
 ## Next
 

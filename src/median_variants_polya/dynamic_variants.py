@@ -38,8 +38,8 @@ class MedianCollection:
 class TwoHeapMedianCollection:
     """Maintain a dynamic median with two heaps and lazy deletion.
 
-    Insertions and removals are O(log n) amortized. Periodic heap rebuilding
-    bounds stale entries to a constant factor of the live collection size.
+    Insertions and removals are O(log(n + 1)) amortized. Periodic heap
+    rebuilding bounds stale entries to a constant factor of the live size.
     """
 
     _REBUILD_SLACK = 64
@@ -147,7 +147,7 @@ class TwoHeapMedianCollection:
 
 
 def sliding_window_medians(values: Sequence[int], window_size: int) -> list[float]:
-    """Compute every window median with two heaps; O(n log window_size) amortized."""
+    """Compute every window median with two heaps in O(n log(window_size + 1)) time."""
     if not 1 <= window_size <= len(values):
         raise ValueError("window_size must be between 1 and the input length")
 
