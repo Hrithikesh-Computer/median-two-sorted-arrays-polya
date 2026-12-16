@@ -20,6 +20,12 @@ uv run --locked --extra test python -m pytest
 uv run --locked --extra test python scripts/demo.py
 ```
 
+## Package release
+
+The `median-variants-polya` distribution is configured for PyPI Trusted
+Publishing, but it has not been published. After a reviewed GitHub Release,
+install it with `python -m pip install median-variants-polya`.
+
 This repository teaches median selection as order-statistic reasoning: define
 the contract, then preserve ranks while choosing a partition, merge, or count
 search. It studies one base problem deeply and shows how changed access,
