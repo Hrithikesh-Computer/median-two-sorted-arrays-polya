@@ -204,4 +204,4 @@ standards and planned work.
 
 - [hard-problems-polya](https://github.com/Hrithikesh-Computer/hard-problems-polya) provides the broader Pólya-style problem-solving workflow this focused study applies.
 - [llm-api-resilience](https://github.com/Hrithikesh-Computer/llm-api-resilience) is a separate public proof of concept for vendor-independent API contracts.
-- [production-agentic-ai](https://github.com/Hrithikesh-Computer/production-agentic-ai) extends the same contract-first reasoning into bounded agent authority, approval, and recovery evidence.
+- [agentic-ai-reliability-handbook](https://github.com/Hrithikesh-Computer/agentic-ai-reliability-handbook) extends the same contract-first reasoning into bounded agent authority, approval, and recovery evidence.
