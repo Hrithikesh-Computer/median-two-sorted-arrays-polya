@@ -56,6 +56,9 @@ The following values are within one position of their sorted positions.
 from median_variants_polya import median_k_displaced, median_unsorted
 
 values = [2, 1, 3, 5, 4, 6]
+sorted_positions = {value: index for index, value in enumerate(sorted(values))}
+assert all(abs(sorted_positions[value] - index) <= 1 for index, value in enumerate(values))
+
 assumed_sorted = median_k_displaced(values, 0)
 bounded_heap = median_k_displaced(values, 1)
 sort_reference = median_unsorted(values, [])
