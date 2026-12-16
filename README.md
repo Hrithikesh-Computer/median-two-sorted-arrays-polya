@@ -4,6 +4,22 @@
 [![Security](https://github.com/Hrithikesh-Computer/median-two-sorted-arrays-polya/actions/workflows/security.yml/badge.svg)](https://github.com/Hrithikesh-Computer/median-two-sorted-arrays-polya/actions/workflows/security.yml)
 [![CodeQL](https://github.com/Hrithikesh-Computer/median-two-sorted-arrays-polya/actions/workflows/security.yml/badge.svg?job=codeql)](https://github.com/Hrithikesh-Computer/median-two-sorted-arrays-polya/actions/workflows/security.yml)
 
+Median selection is not one algorithm: this study explores contract-specific
+median and order-statistic variants, with differential tests against simpler
+merge or sorted references.
+
+**At a glance**
+- **Is:** an educational study of how changing the input contract changes the
+  right median-selection method.
+- **Is not:** a universal algorithm, hosted service, or production performance
+  guarantee.
+
+```sh
+uv sync --locked --extra test
+uv run --locked --extra test python -m pytest
+uv run --locked --extra test python scripts/demo.py
+```
+
 This repository teaches median selection as order-statistic reasoning: define
 the contract, then preserve ranks while choosing a partition, merge, or count
 search. It studies one base problem deeply and shows how changed access,
