@@ -23,3 +23,10 @@ show the proposal is useful.
 
 Why does this belong in this educational package rather than a separate
 service or project?
+
+## Risk and evidence
+
+- [ ] The proposal names the contract and edge cases.
+- [ ] A counterexample or reference test is possible.
+- [ ] Complexity, validation cost, and data assumptions are stated.
+- [ ] No private data or local paths are included.

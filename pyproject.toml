@@ -9,7 +9,7 @@ description = "Pólya-style study of median and order-statistic variants"
 requires-python = ">=3.12"
 
 [project.optional-dependencies]
-test = ["pytest>=8", "ruff>=0.11"]
+test = ["pytest>=8", "ruff>=0.11", "mypy>=2.3.1", "pip-audit>=2.9.0"]
 
 [tool.setuptools]
 package-dir = {"" = "src"}

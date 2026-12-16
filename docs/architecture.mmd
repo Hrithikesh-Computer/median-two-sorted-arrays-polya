@@ -1,11 +1,11 @@
 flowchart LR
-    subgraph caller["Caller boundary"]
-        inputs["Values and selected variant contract"]
+    subgraph untrusted["UNTRUSTED CALLER INPUT"]
+        inputs["Arrays, thresholds, records,<br/>and selected variant contract"]
     end
     subgraph package["median_variants_polya package"]
         exports["Public exports: __init__.py and api.py"]
-        partition["Binary partition search"]
-        variants["Selection, access, data-quality, weighted, and dynamic variants"]
+        partition["Binary partition search<br/>(assumes sorted input by default)"]
+        variants["Contract-specific selection,<br/>access, quality, weighted,<br/>and dynamic variants"]
         reference["Full-merge reference"]
         numeric["Shared numeric and sortedness helpers"]
         exports --> partition

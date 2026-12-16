@@ -8,6 +8,7 @@ from typing import TypeVar
 from ._numeric import _mean_of_two_ints, _require_sorted
 
 _Record = TypeVar("_Record")
+_Key = TypeVar("_Key", int, float, str)
 
 
 def median_by_partial_merge(nums1: Sequence[int], nums2: Sequence[int]) -> float:
@@ -267,7 +268,7 @@ def rank_bounds(nums1: Sequence[int], nums2: Sequence[int], target: int | float)
 
 def _require_sorted_by_key(
     items: Sequence[_Record],
-    key: Callable[[_Record], int | float | str],
+    key: Callable[[_Record], _Key],
     name: str,
 ) -> None:
     """Check that record keys are comparable, non-NaN, and non-decreasing.
@@ -277,7 +278,7 @@ def _require_sorted_by_key(
 
     Time is O(n) key calls for n records. Extra space is O(1).
     """
-    previous_key: int | float | str | None = None
+    previous_key: _Key | None = None
     for item in items:
         current_key = key(item)
         if isinstance(current_key, float) and isnan(current_key):
@@ -318,7 +319,7 @@ def kth_smallest_two_sorted_by_key(
     items1: Sequence[_Record],
     items2: Sequence[_Record],
     k: int,
-    key: Callable[[_Record], int | float | str],
+    key: Callable[[_Record], _Key],
 ) -> _Record:
     """Return rank ``k`` by comparing shared keys, not whole records.
 
@@ -360,7 +361,7 @@ def kth_smallest_two_sorted_by_key(
 def central_records_by_key(
     items1: Sequence[_Record],
     items2: Sequence[_Record],
-    key: Callable[[_Record], int | float | str],
+    key: Callable[[_Record], _Key],
 ) -> tuple[_Record, ...]:
     """Return the central record or records without averaging them.
 

@@ -92,31 +92,32 @@ def median_from_sorted_iterables(
         raise ValueError("non-negative lengths with at least one value are required")
 
     middle = total // 2
-    sentinel = object()
     left_iterator = iter(left)
     right_iterator = iter(right)
-    left_value = next(left_iterator, sentinel)
-    right_value = next(right_iterator, sentinel)
-    left_previous: int | object = sentinel
-    right_previous: int | object = sentinel
+    left_value = next(left_iterator, None)
+    right_value = next(right_iterator, None)
+    left_previous: int | None = None
+    right_previous: int | None = None
     left_count = right_count = position = 0
     lower = upper = 0
 
-    while left_value is not sentinel or right_value is not sentinel:
-        if left_value is not sentinel and (right_value is sentinel or left_value <= right_value):
+    while left_value is not None or right_value is not None:
+        if left_value is not None and (right_value is None or left_value <= right_value):
             value = left_value
-            if left_previous is not sentinel and value < left_previous:
+            if left_previous is not None and value < left_previous:
                 raise ValueError("left iterable must be sorted in non-decreasing order")
             left_previous = value
             left_count += 1
-            left_value = next(left_iterator, sentinel)
-        else:
+            left_value = next(left_iterator, None)
+        elif right_value is not None:
             value = right_value
-            if right_previous is not sentinel and value < right_previous:
+            if right_previous is not None and value < right_previous:
                 raise ValueError("right iterable must be sorted in non-decreasing order")
             right_previous = value
             right_count += 1
-            right_value = next(right_iterator, sentinel)
+            right_value = next(right_iterator, None)
+        else:
+            raise AssertionError("merge loop requires at least one current value")
         if position == middle - 1:
             lower = value
         if position == middle:

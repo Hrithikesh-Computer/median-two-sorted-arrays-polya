@@ -1,5 +1,9 @@
 # Median Variants Through Pólya's Method
 
+[![Tests](https://github.com/Hrithikesh-Computer/median-two-sorted-arrays-polya/actions/workflows/tests.yml/badge.svg)](https://github.com/Hrithikesh-Computer/median-two-sorted-arrays-polya/actions/workflows/tests.yml)
+[![Security](https://github.com/Hrithikesh-Computer/median-two-sorted-arrays-polya/actions/workflows/security.yml/badge.svg)](https://github.com/Hrithikesh-Computer/median-two-sorted-arrays-polya/actions/workflows/security.yml)
+[![CodeQL](https://github.com/Hrithikesh-Computer/median-two-sorted-arrays-polya/actions/workflows/security.yml/badge.svg?job=codeql)](https://github.com/Hrithikesh-Computer/median-two-sorted-arrays-polya/actions/workflows/security.yml)
+
 This repository teaches median selection as order-statistic reasoning: define
 the contract, then preserve ranks while choosing a partition, merge, or count
 search. It studies one base problem deeply and shows how changed access,
@@ -31,17 +35,20 @@ home for prompt families and wording variants.
 
 The package exposes a stable import surface over focused algorithms for distinct input contracts. The binary-partition implementation serves the base two-sorted-array contract; other modules cover selection, access models, data quality, weighted inputs, and changing data. Tests compare implementations with simpler references where applicable.
 
+Caller-supplied values and contract declarations are untrusted until validated;
+the package itself does not call a model, execute tools, or contact a provider.
+
 Source: [`docs/architecture.mmd`](docs/architecture.mmd).
 
 ```mermaid
 flowchart LR
-    subgraph caller["Caller boundary"]
-        inputs["Values and selected variant contract"]
+    subgraph untrusted["UNTRUSTED CALLER INPUT"]
+        inputs["Arrays, thresholds, records,<br/>and selected variant contract"]
     end
     subgraph package["median_variants_polya package"]
         exports["Public exports: __init__.py and api.py"]
-        partition["Binary partition search"]
-        variants["Selection, access, data-quality, weighted, and dynamic variants"]
+        partition["Binary partition search<br/>(assumes sorted input by default)"]
+        variants["Contract-specific selection,<br/>access, quality, weighted,<br/>and dynamic variants"]
         reference["Full-merge reference"]
         numeric["Shared numeric and sortedness helpers"]
         exports --> partition
@@ -61,6 +68,31 @@ flowchart LR
     tests --> ci
 ```
 
+### Deliberately Not Built
+
+- **One algorithm for every median-like problem:** changing order, access,
+  weights, or updates changes the contract and can change the correct method.
+- **Implicit sorting or broad input coercion:** silently normalizing caller
+  data would hide contract violations and add work that callers may not want.
+- **A production service or performance promise:** this is an educational
+  package with local tests, not a hosted API or workload-specific benchmark.
+
+### How This Fails
+
+| Failure mode | Detection | What happens next |
+|---|---|---|
+| Inputs are not sorted, but the fast base method is called with its default assumptions. | Use the optional sortedness validation where supported, or test the caller's data preparation separately; the default method does not scan inputs. | Reject or repair the input upstream. Do not treat an output from invalid input as evidence of algorithm correctness. |
+| Both arrays are empty or a rank/quantile is outside its documented domain. | Boundary tests cover empty inputs and rank/probability edges; the public contract documents nonempty total input and one-based ranks. | Reject the call at the API boundary and correct the caller's arguments; do not silently substitute a value. |
+| A caller chooses a variant whose ordering, weighting, or update assumptions do not match its data. | Compare the data contract to the variant documentation and transfer map; tests cover named contracts, not arbitrary caller data. | Select the matching variant or stop and define a new contract before implementation. |
+| A non-finite or unsupported numeric value crosses the stated integer/finite-result contract. | Validate values at the caller boundary; the base contract excludes floating-point data, NaN, and infinities. | Reject unsupported values explicitly or convert them under a separately documented domain rule. |
+| A regression breaks rank boundaries or a simpler reference comparison. | Unit/doctests and differential tests compare selected cases against merge/sorted references; CI runs these checks. | Keep the change out until the failing case is fixed and the full relevant suite passes; passing cases do not prove all inputs. |
+
+### Decision Records
+
+- [ADR-001: Use partition search for the base contract](docs/adr/ADR-001-partition-for-base-contract.md)
+- [ADR-002: Keep variants contract-specific](docs/adr/ADR-002-keep-contract-specific-variants.md)
+- [ADR-003: Reject implicit input normalization](docs/adr/ADR-003-no-implicit-normalization.md)
+
 ## Limitations and Non-Goals
 
 - This is an educational library of distinct algorithms, not a single universal median service; each variant has its own input contract.
@@ -71,6 +103,17 @@ flowchart LR
 ## Security
 
 See [SECURITY.md](SECURITY.md) for private vulnerability reporting and [the threat model](docs/threat-model.md) for input, dependency, and repository risks.
+See the [evidence ledger](docs/EVIDENCE.md) for claim-to-evidence links and the latest local verification status.
+
+### Security Checks
+
+| Attack or probe | Expected defense | Result |
+|---|---|---|
+| Unsorted input when validation is requested | Reject the input instead of silently normalizing it. | Covered by [`tests/test_variants.py`](tests/test_variants.py); local suite result is recorded in the evidence ledger. |
+| NaN ranks/quantiles and invalid boundaries | Reject undefined values and out-of-contract arguments. | Covered by [`tests/test_variants.py`](tests/test_variants.py). |
+| Prompt injection or tool-argument tampering | Not applicable: this package has no model or tool runtime. | No LLM-specific defense is claimed. |
+| Secret-like values in repository history | Scan commits with Gitleaks. | Workflow configured; remote execution has not yet been verified. |
+| Vulnerable locked dependencies | Audit the locked test environment and generate an SBOM in CI. | Pass locally: no known dependency vulnerabilities; the median project package itself is skipped by `pip-audit`. Remote workflow execution is unverified. |
 
 ## Install and use
 
@@ -96,9 +139,11 @@ print(median)
 print(lower, upper)
 ```
 
-Run `python -m pytest`, `python -m ruff check .`, and
-`python -m ruff format --check .`. CI tests Python 3.12 and 3.13 and retains
-the confirmed wheel-import smoke test.
+Run `python -m pytest`, `python -m ruff check .`,
+`python -m ruff format --check .`, `python -m mypy src/median_variants_polya`,
+and `python -m pip_audit`. CI tests Python 3.12 and 3.13 and retains the
+confirmed wheel-import smoke test.
+For an offline deterministic demonstration, run `make demo`.
 
 ## Base contract
 
@@ -123,6 +168,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to add a variant and run project checks.
 
 ## Lessons Learned / Trade-offs
 
+- A previous iterable implementation used an object sentinel with a union that
+  was difficult for mypy to narrow. I replaced it with `None` plus explicit
+  exhaustion handling, so the merge contract is both readable and type-safe.
 - A small change to ordering, access, duplicates, weights, or updates can
   change the contract enough to require a different algorithm.
 - The binary partition method is fast because it trusts the sorted-input
@@ -133,11 +181,11 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to add a variant and run project checks.
   themselves.
 
 See [Engineering Principles](docs/engineering-principles.md),
-[ROADMAP.md](ROADMAP.md), and [CHANGELOG.md](CHANGELOG.md) for project
+[Principles](docs/PRINCIPLES.md), [ROADMAP.md](ROADMAP.md), and [CHANGELOG.md](CHANGELOG.md) for project
 standards and planned work.
 
 ## Related Projects
 
 - [hard-problems-polya](https://github.com/Hrithikesh-Computer/hard-problems-polya) provides the broader Pólya-style problem-solving workflow this focused study applies.
-- **llm-api-resilience** is a separate, local-only proof of concept for vendor-independent API contracts; it has no public repository link yet.
-- [production-agentic-ai](https://github.com/Hrithikesh-Computer/production-agentic-ai/tree/article-crm-local-evidence) extends the portfolio's reliability theme into bounded agent-system architecture and evidence.
+- [llm-api-resilience](https://github.com/Hrithikesh-Computer/llm-api-resilience) is a separate public proof of concept for vendor-independent API contracts.
+- [production-agentic-ai](https://github.com/Hrithikesh-Computer/production-agentic-ai) extends the same contract-first reasoning into bounded agent authority, approval, and recovery evidence.

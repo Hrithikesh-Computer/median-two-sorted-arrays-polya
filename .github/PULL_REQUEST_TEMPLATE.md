@@ -11,6 +11,13 @@ Describe the contract, behavior, or documentation change.
 - [ ] Documentation and examples match the implementation.
 - [ ] `python -m ruff check .` and `python -m pytest` pass.
 
+## Risk and review
+
+- [ ] Input, ordering, rank, and empty-input contracts are stated.
+- [ ] Validation cost and unsupported data are explicit.
+- [ ] No private data or local paths are included.
+- [ ] Documentation and public exports match the implementation.
+
 ## Limitations
 
 State assumptions and unsupported cases. Do not claim broader numeric or

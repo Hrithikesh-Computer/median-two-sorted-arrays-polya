@@ -47,3 +47,10 @@ Use semantic versions (`MAJOR.MINOR.PATCH`) and matching `vX.Y.Z` tags for
 releases. Update [CHANGELOG.md](CHANGELOG.md) from verified changes, and tag
 only a reviewed, clean commit. The package version in `pyproject.toml` is not
 by itself evidence of a published release.
+
+## Good first issues
+
+Read `docs/PRINCIPLES.md`, `ROADMAP.md`, and this file first. Start with an
+issue labeled `good-first-issue` that has a concrete function, counterexample,
+test, or documentation target. The issue should name the command that proves
+the change and should not introduce a new public contract by default.
