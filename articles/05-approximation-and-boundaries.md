@@ -10,11 +10,12 @@ need an explicit error guarantee before an algorithm can be selected.
 **Contract.** For the exact count-query method, inputs form a non-empty
 multiset of integers within a declared inclusive domain; duplicates count
 separately, ranks are one-based, and an even total returns the mean of the two
-central values. The count oracle must return exact counts for values at most a
-given integer, and an empty total raises `ValueError`. This differs from
-article 1: the service need not expose two sorted arrays or random access.
-Approximation is not one additional input type; its guarantee must be defined
-before choosing a method.
+central values. The caller supplies the exact positive total. The count oracle
+must return exact counts for values at most a given integer, with zero below
+the minimum and the supplied total at the maximum. Invalid totals or bounds
+raise `ValueError`. This differs from article 1: the service need not expose
+two sorted arrays or random access. Approximation is not one additional input
+type; its guarantee must be defined before choosing a method.
 
 For an approximate result, specify:
 
@@ -61,9 +62,13 @@ distributed values, a rank-selection protocol or merge contract is needed.
 ## Carry Out
 
 [`median_by_distributed_counts`](../src/median_variants_polya/access_variants.py)
-implements the exact bounded-domain case. No approximate sketch is bundled:
-without a stated error guarantee, data model, and memory budget, adding one
-would imply that an unspecified method fits every prompt.
+implements the exact bounded-domain case. For domain width
+`D = maximum_value - minimum_value + 1`, each rank takes
+`O(1 + log D)` aggregate count requests and `O(1)` coordinator space. An even
+total needs two rank searches; this request count excludes work inside each
+count callback. No approximate sketch is bundled: without a stated error
+guarantee, data model, and memory budget, adding one would imply that an
+unspecified method fits every prompt.
 
 ## Look Back
 
