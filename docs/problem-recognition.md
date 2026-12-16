@@ -520,7 +520,9 @@ These are extensions with additional definitions or assumptions.
 | “Median of two datasets” | Pool both samples | Check whether the populations are intended to be combined. |
 
 ### S. Prompt templates for generating further natural-language variants
-Use these templates to systematically create more wording variations without changing the underlying task. Replace the bracketed phrases with concrete wording; these are templates, not complete problem statements.
+Use these phrase choices to create more wording variations without changing
+the underlying task. Combine a task, input, and any relevant constraint; the
+rows are components, not complete problem statements.
 
 1. **Action verb:** “Find / calculate / compute / return / determine / identify / report the median of two sorted arrays.”
 2. **Input noun:** “two sorted arrays / two sorted lists / two ordered sequences / two sorted samples / two sorted batches.”
