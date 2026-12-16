@@ -84,7 +84,7 @@ def median_from_frequencies(frequencies: Mapping[int, int]) -> float:
             if rank <= count:
                 return value
             rank -= count
-        raise ValueError("rank exceeds the total frequency")
+        raise AssertionError("rank exceeded the validated total frequency")
 
     middle = total // 2
     if total % 2:

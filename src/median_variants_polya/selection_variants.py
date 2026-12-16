@@ -60,7 +60,7 @@ def kth_smallest_two_sorted(nums1: Sequence[int], nums2: Sequence[int], k: int) 
             low = i + 1
         else:
             return int(max(left1, left2))
-    raise ValueError("inputs must be sorted in non-decreasing order")
+    raise AssertionError("rank selection failed for validated sorted inputs")
 
 
 def kth_largest_two_sorted(nums1: Sequence[int], nums2: Sequence[int], k: int) -> int:
@@ -231,7 +231,7 @@ def kth_smallest_two_sorted_by_key(
             return items1[i - 1]
         else:
             return items1[i - 1] if key(items1[i - 1]) >= key(items2[j - 1]) else items2[j - 1]
-    raise ValueError("inputs must be sorted by key in non-decreasing order")
+    raise AssertionError("key-based rank selection failed for validated sorted inputs")
 
 
 def central_records_by_key(
