@@ -1,0 +1,25 @@
+flowchart LR
+    subgraph caller["Caller boundary"]
+        inputs["Values and selected variant contract"]
+    end
+    subgraph package["median_variants_polya package"]
+        exports["Public exports: __init__.py and api.py"]
+        partition["Binary partition search"]
+        variants["Selection, access, data-quality, weighted, and dynamic variants"]
+        reference["Full-merge reference"]
+        numeric["Shared numeric and sortedness helpers"]
+        exports --> partition
+        exports --> variants
+        exports --> reference
+        partition --> numeric
+        variants --> numeric
+    end
+    subgraph verification["Local verification and CI boundary"]
+        tests["Variant tests and doctests"]
+        ci["GitHub Actions: tests, lint, format, wheel smoke test"]
+    end
+    inputs --> exports
+    partition --> tests
+    variants --> tests
+    reference --> tests
+    tests --> ci

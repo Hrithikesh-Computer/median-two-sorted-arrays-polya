@@ -24,6 +24,10 @@
 
 ## Run checks
 
+The reproducible setup uses GNU Make and uv: run `make setup`, then
+`make test` and `make lint`. `uv.lock` records the resolved development
+dependencies.
+
 ```text
 python -m pip install -e ".[test]"
 python -m pytest
@@ -33,3 +37,13 @@ python -m ruff format --check .
 
 CI runs those checks on Python 3.12 and 3.13, then builds and smoke-tests the
 wheel in a clean environment.
+
+## Engineering principles and releases
+
+See [the engineering principles](docs/engineering-principles.md) and
+[roadmap](ROADMAP.md) for contract, evidence, and scope standards.
+
+Use semantic versions (`MAJOR.MINOR.PATCH`) and matching `vX.Y.Z` tags for
+releases. Update [CHANGELOG.md](CHANGELOG.md) from verified changes, and tag
+only a reviewed, clean commit. The package version in `pyproject.toml` is not
+by itself evidence of a published release.
