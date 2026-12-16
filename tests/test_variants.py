@@ -16,6 +16,7 @@ from median_variants_polya import (
     kth_smallest_k_sorted_arrays,
     kth_smallest_two_sorted,
     kth_smallest_two_sorted_by_elimination,
+    kth_smallest_two_sorted_by_key,
     lower_median_two_sorted,
     median_by_distributed_counts,
     median_by_full_merge,
@@ -176,6 +177,22 @@ def test_central_values_rank_counts_and_quantiles() -> None:
     with pytest.raises(ValueError):
         kth_smallest_two_sorted([1], [], 2)
     assert extremes_two_sorted([2, 4], [1, 5]) == (1, 5)
+
+
+def test_rank_queries_and_record_keys_reject_nan() -> None:
+    with pytest.raises(ValueError, match="NaN"):
+        rank_bounds([1, 2], [3, 4], float("nan"))
+    assert rank_bounds([1, 2], [3, 4], float("-inf")) == (0, 0)
+    assert rank_bounds([1, 2], [3, 4], float("inf")) == (4, 4)
+
+    def score(record: object) -> int | float:
+        assert isinstance(record, dict)
+        return record["score"]
+
+    with pytest.raises(ValueError, match="NaN"):
+        kth_smallest_two_sorted_by_key([{"score": float("nan")}], [{"score": 1}], 1, score)
+    with pytest.raises(ValueError, match="NaN"):
+        kth_smallest_two_sorted_by_key([{"score": 1}], [{"score": float("nan")}], 2, score)
 
 
 def test_kth_selection_across_many_sorted_arrays() -> None:

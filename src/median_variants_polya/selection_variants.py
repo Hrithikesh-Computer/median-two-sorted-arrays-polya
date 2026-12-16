@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Sequence
-from math import ceil, floor
+from math import ceil, floor, isnan
 
 from ._numeric import _mean_of_two_ints, _require_sorted
 
@@ -158,12 +158,29 @@ def extremes_two_sorted(nums1: Sequence[int], nums2: Sequence[int]) -> tuple[int
 
 def rank_bounds(nums1: Sequence[int], nums2: Sequence[int], target: int | float) -> tuple[int, int]:
     """Return counts below and at-or-below a numeric target in ascending inputs."""
+    if isinstance(target, float) and isnan(target):
+        raise ValueError("target must not be NaN")
     _require_sorted(nums1, "nums1")
     _require_sorted(nums2, "nums2")
     return (
         bisect_left(nums1, target) + bisect_left(nums2, target),
         bisect_right(nums1, target) + bisect_right(nums2, target),
     )
+
+
+def _require_sorted_by_key(
+    items: Sequence[object],
+    key: Callable[[object], int | float | str],
+    name: str,
+) -> None:
+    previous_key: int | float | str | None = None
+    for item in items:
+        current_key = key(item)
+        if isinstance(current_key, float) and isnan(current_key):
+            raise ValueError(f"{name} keys must not be NaN")
+        if previous_key is not None and previous_key > current_key:
+            raise ValueError(f"{name} must be sorted by key in non-decreasing order")
+        previous_key = current_key
 
 
 def quantile_linear(nums1: Sequence[int], nums2: Sequence[int], p: float) -> float:
@@ -193,10 +210,8 @@ def kth_smallest_two_sorted_by_key(
     """Select records by a shared sortable key; both inputs must be key-sorted."""
     if not 1 <= k <= len(items1) + len(items2):
         raise ValueError("k must be between 1 and the combined length")
-    if any(key(items1[index]) > key(items1[index + 1]) for index in range(len(items1) - 1)):
-        raise ValueError("items1 must be sorted by key in non-decreasing order")
-    if any(key(items2[index]) > key(items2[index + 1]) for index in range(len(items2) - 1)):
-        raise ValueError("items2 must be sorted by key in non-decreasing order")
+    _require_sorted_by_key(items1, key, "items1")
+    _require_sorted_by_key(items2, key, "items2")
     if len(items1) > len(items2):
         items1, items2 = items2, items1
 
