@@ -48,6 +48,28 @@ releases. Update [CHANGELOG.md](CHANGELOG.md) from verified changes, and tag
 only a reviewed, clean commit. The package version in `pyproject.toml` is not
 by itself evidence of a published release.
 
+### Publishing to PyPI
+
+The `Publish to PyPI` workflow runs only when a GitHub Release is published. It
+builds the wheel and source distribution, then publishes them using GitHub
+Actions OIDC through PyPI Trusted Publishing; no PyPI API token is stored in
+GitHub. Before releasing, update the project version and changelog, and make
+the release tag match the version (for example, `v0.1.0`).
+
+One-time setup requires a PyPI account with permission to configure publishing:
+
+1. In PyPI account settings, add a **pending publisher** for project
+   `median-variants-polya`. Set owner to `Hrithikesh-Computer`, repository to
+   `median-two-sorted-arrays-polya`, workflow filename to `publish.yml`, and
+   environment to `pypi`.
+2. Ensure the GitHub repository has the `pypi` Actions environment. Add any
+   desired approval or branch protection rules there.
+3. Publish a GitHub Release from the matching version tag to run the workflow.
+
+A pending publisher does not reserve the project name until its first
+successful publish. The PyPI project lookup currently returns 404, so confirm
+the name is still available when configuring the pending publisher.
+
 ## Good first issues
 
 Read `docs/PRINCIPLES.md`, `ROADMAP.md`, and this file first. Start with an

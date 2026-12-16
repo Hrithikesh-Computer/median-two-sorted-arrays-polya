@@ -6,7 +6,20 @@ build-backend = "setuptools.build_meta"
 name = "median-variants-polya"
 version = "0.1.0"
 description = "Pólya-style study of median and order-statistic variants"
+readme = "README.md"
+license = "MIT"
 requires-python = ">=3.12"
+classifiers = [
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+
+[project.urls]
+Homepage = "https://github.com/Hrithikesh-Computer/median-two-sorted-arrays-polya"
+Repository = "https://github.com/Hrithikesh-Computer/median-two-sorted-arrays-polya"
+Issues = "https://github.com/Hrithikesh-Computer/median-two-sorted-arrays-polya/issues"
 
 [project.optional-dependencies]
 test = ["pytest>=8", "ruff>=0.11", "mypy>=2.3.1", "pip-audit>=2.9.0"]
