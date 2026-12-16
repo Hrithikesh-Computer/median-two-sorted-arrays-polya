@@ -157,7 +157,10 @@ def extremes_two_sorted(nums1: Sequence[int], nums2: Sequence[int]) -> tuple[int
 
 
 def rank_bounds(nums1: Sequence[int], nums2: Sequence[int], target: int | float) -> tuple[int, int]:
-    """Return counts below and at-or-below a numeric target in ascending inputs."""
+    """Count integer values below and at-or-below a numeric target.
+
+    Finite or infinite integer/float targets are accepted; NaN is undefined.
+    """
     if isinstance(target, float) and isnan(target):
         raise ValueError("target must not be NaN")
     _require_sorted(nums1, "nums1")
@@ -207,7 +210,11 @@ def kth_smallest_two_sorted_by_key(
     k: int,
     key: Callable[[object], int | float | str],
 ) -> object:
-    """Select records by a shared sortable key; both inputs must be key-sorted."""
+    """Select records by shared integer, float, or string keys.
+
+    Both inputs must be key-sorted, key results must be mutually comparable,
+    and floating-point NaN keys are not supported.
+    """
     if not 1 <= k <= len(items1) + len(items2):
         raise ValueError("k must be between 1 and the combined length")
     _require_sorted_by_key(items1, key, "items1")

@@ -72,15 +72,21 @@ shorter-array binary partition.
 
 Unless an article says otherwise:
 
-- Integer inputs are ordered ascending and duplicates count as separate
-  observations.
-- Floating-point inputs (including NaN) are outside the base API contract.
+- Data values are Python integers, inputs are ordered ascending, and duplicates
+  count as separate observations. Type annotations define this contract;
+  sortedness validation checks order, not value types.
 - At least one value is present.
 - The conventional even-length median is the arithmetic mean of the two
   central values.
 - A rank `k` is one-based.
 - Public median functions return `float`; inputs and their final median must
   fit the platform's finite floating-point range.
+
+Floating-point data values, including NaN and infinities, are outside the
+contract. `rank_bounds` accepts an integer or floating-point threshold,
+including either infinity, but rejects NaN. Record keys may be integers,
+floats, or strings when mutually comparable; floating-point NaN keys are
+rejected. `quantile_linear` accepts a fraction in `[0, 1]` and rejects NaN.
 
 When a variant changes one of these assumptions, the article states the new
 contract before choosing an algorithm. Rewordings that preserve the contract
