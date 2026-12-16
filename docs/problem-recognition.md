@@ -25,13 +25,31 @@ output, constraints, input model, or assumptions?
 
 Extended catalogue sections:
 
-[A. Direct paraphrases](#a-direct-paraphrases-of-the-original-problem) · [B. Middle wording](#b-wording-that-avoids-saying-median) · [C. Percentiles and quantiles](#c-percentile-quantile-and-statistical-wording) · [D. Merge wording](#d-wording-that-describes-merging-without-requiring-a-merge) · [E. Partition wording](#e-wording-that-emphasizes-the-two-halves-or-partition) · [F. Binary search](#f-wording-that-emphasizes-binary-search)
+[A. Direct paraphrases](#a-direct-paraphrases-of-the-original-problem) ·
+[B. Middle wording](#b-wording-that-avoids-saying-median) ·
+[C. Percentiles and quantiles](#c-percentile-quantile-and-statistical-wording) ·
+[D. Merge wording](#d-wording-that-describes-merging-without-requiring-a-merge) ·
+[E. Partition wording](#e-wording-that-emphasizes-the-two-halves-or-partition) ·
+[F. Binary search](#f-wording-that-emphasizes-binary-search)
 
-[G. Changed statistic](#g-wording-that-changes-the-returned-value-or-statistic) · [H. Complexity constraints](#h-wording-that-changes-the-time-or-space-requirements) · [I. Input sizes](#i-input-size-and-distribution-variations) · [J. Proof and debugging](#j-implementation-debugging-and-proof-wordings) · [K. Algorithm choices](#k-algorithm-choice-and-comparison-wordings) · [L. Real-world stories](#l-real-world-story-wordings)
+[G. Changed statistic](#g-wording-that-changes-the-returned-value-or-statistic) ·
+[H. Complexity constraints](#h-wording-that-changes-the-time-or-space-requirements) ·
+[I. Input sizes](#i-input-size-and-distribution-variations) ·
+[J. Proof and debugging](#j-implementation-debugging-and-proof-wordings) ·
+[K. Algorithm choices](#k-algorithm-choice-and-comparison-wordings) ·
+[L. Real-world stories](#l-real-world-story-wordings)
 
-[M. Number of inputs](#m-changes-to-the-number-of-inputs) · [N. Access models](#n-changes-to-the-data-structure-or-access-model) · [O. Sortedness and quality](#o-changes-to-sortedness-or-data-quality) · [P. Dynamic queries](#p-dynamic-and-repeated-query-variants) · [Q. Specialized statistics](#q-weighted-approximate-and-specialized-statistics) · [R. Wording traps](#r-common-wording-traps-and-how-to-interpret-them)
+[M. Number of inputs](#m-changes-to-the-number-of-inputs) ·
+[N. Access models](#n-changes-to-the-data-structure-or-access-model) ·
+[O. Sortedness and quality](#o-changes-to-sortedness-or-data-quality) ·
+[P. Dynamic queries](#p-dynamic-and-repeated-query-variants) ·
+[Q. Specialized statistics](#q-weighted-approximate-and-specialized-statistics) ·
+[R. Wording traps](#r-common-wording-traps-and-how-to-interpret-them)
 
-[S. Prompt templates](#s-prompt-templates-for-generating-further-natural-language-variants) · [T. Recognition checklist](#t-a-recognition-checklist-for-any-unfamiliar-prompt) · [U. Core algorithm reference](#u-core-algorithm-reference) · [V. Practice prompts](#v-practice-prompts-from-recognition-to-implementation)
+[S. Prompt templates](#s-prompt-templates-for-generating-further-natural-language-variants) ·
+[T. Recognition checklist](#t-a-recognition-checklist-for-any-unfamiliar-prompt) ·
+[U. Core algorithm reference](#u-core-algorithm-reference) ·
+[V. Practice prompts](#v-practice-prompts-from-recognition-to-implementation)
 
 ## Identity checklist
 
@@ -118,7 +136,11 @@ observations, and at least one array is non-empty.
 3. Ask whether random-access or only sequential/count-based access is available.
 
 ## Extended Wording Catalogue
-This section is a broad wording bank for recognizing the same underlying problem when an interviewer, platform, textbook, or real-world scenario describes it differently. It is deliberately organized by **semantic equivalence**, **mathematical formulation**, **algorithmic emphasis**, and **actual changes to the task**.
+This section is a broad wording bank for recognizing the same underlying
+problem when an interviewer, platform, textbook, or real-world scenario
+describes it differently. It is organized by **semantic equivalence**,
+**mathematical formulation**, **algorithmic emphasis**, and **actual changes
+to the task**.
 
 ### How to classify a new wording
 Before coding, decide which category the prompt belongs to:
@@ -129,7 +151,11 @@ Before coding, decide which category the prompt belongs to:
 4. **Related selection problem:** It asks for a different rank or statistic, such as the kth smallest element. The original partition idea may adapt, but the target changes.
 5. **Changed input model or dynamic problem:** It changes the number of arrays, sortedness, access costs, or whether values change over time. Re-check the assumptions; the original solution may not apply unchanged.
 
-Unless a prompt says otherwise, treat the combined input as a **multiset**: duplicates count as separate occurrences. Do not silently deduplicate values. For an even number of values, the conventional numeric median is the arithmetic mean of the two central values; some prompts instead request both central values or define a different percentile convention.
+Unless a prompt says otherwise, treat the combined input as a **multiset**:
+duplicates count as separate occurrences. Do not silently deduplicate values.
+For an even number of values, the conventional numeric median is the arithmetic
+mean of the two central values; some prompts instead request both central
+values or define a different percentile convention.
 
 ### A. Direct paraphrases of the original problem
 Every prompt in this section means: given two sorted arrays, return the median of all their values.
@@ -161,7 +187,9 @@ Every prompt in this section means: given two sorted arrays, return the median o
 25. Calculate the median of the pooled values from two sorted arrays.
 
 ### B. Wording that avoids saying “median”
-These are often the most useful variants for interview recognition. They are equivalent when “middle” refers to the conventional median and the combined arrays are treated as a multiset.
+These are often the most useful variants for interview recognition. They are
+equivalent when “middle” refers to the conventional median and the combined
+arrays are treated as a multiset.
 
 1. Find the middle value after combining two sorted arrays.
 2. Find the middle element of two sorted arrays taken together.
@@ -184,7 +212,9 @@ These are often the most useful variants for interview recognition. They are equ
 19. Find the balance point of the combined rank order.
 20. Determine the central value without materializing the combined sequence.
 
-**Wording caution:** “Middle element” can mean one element even when the combined length is even. If exactness matters, clarify whether the expected output is the arithmetic median or the pair of central elements.
+**Wording caution:** “Middle element” can mean one element even when the
+combined length is even. If exactness matters, clarify whether the expected
+output is the arithmetic median or the pair of central elements.
 
 ### C. Percentile, quantile, and statistical wording
 These are equivalent only when the prompt uses a compatible statistical convention.
@@ -205,7 +235,9 @@ These are equivalent only when the prompt uses a compatible statistical conventi
 14. Find the central timestamp across two sorted data partitions.
 15. Compute the global median from two locally sorted samples.
 
-**Important:** Percentiles and quantiles have multiple conventions, especially for finite samples and even-sized inputs. If the prompt specifies a percentile convention, follow it rather than assuming the arithmetic median convention.
+**Important:** Percentiles and quantiles have multiple conventions, especially
+for finite samples and even-sized inputs. If the prompt specifies a percentile
+convention, follow it rather than assuming the arithmetic median convention.
 
 ### D. Wording that describes merging without requiring a merge
 
@@ -226,7 +258,8 @@ These are equivalent only when the prompt uses a compatible statistical conventi
 15. Answer a median query over two sorted arrays without generating every merged element.
 
 ### E. Wording that emphasizes the two halves or partition
-These prompts describe the main invariant of the optimal solution. They are equivalent if the requested result is still the median.
+These prompts describe the main invariant of the optimal solution. They are
+equivalent if the requested result is still the median.
 
 1. Split the two sorted arrays so that the left side contains half of the combined values.
 2. Find a cut that leaves half the combined elements on the left and the rest on the right.
@@ -345,7 +378,9 @@ These usually preserve the original problem and algorithm.
 19. Find the median when the correct cut is at the beginning of an array.
 20. Find the median when the correct cut is at the end of an array.
 
-The original problem assumes at least one array is non-empty. If both arrays are empty, the median is undefined unless the application specifies another policy.
+The original problem assumes at least one array is non-empty. If both arrays
+are empty, the median is undefined unless the application specifies another
+policy.
 
 ### J. Implementation, debugging, and proof wordings
 These prompts test implementation details or understanding rather than introducing a new output.
@@ -395,7 +430,9 @@ These prompts test implementation details or understanding rather than introduci
 15. Use the brute-force solution as a correctness oracle for the optimized solution.
 
 ### L. Real-world story wordings
-The story can change while the underlying task stays the same. If each scenario supplies two sorted arrays and asks for their combined median, it is the same core problem.
+The story can change while the underlying task stays the same. If each
+scenario supplies two sorted arrays and asks for their combined median, it is
+the same core problem.
 
 1. **Analytics:** Two sorted batches of measurements arrive; report their combined median.
 2. **Monitoring:** Find the median latency across two sorted server samples.
@@ -406,7 +443,8 @@ The story can change while the underlying task stays the same. If each scenario 
 7. **Distributed systems:** Find the global median from two machines' sorted local values.
 8. **Search:** Find the central rank among two sorted result lists.
 9. **Quality control:** Combine two sorted batches of product measurements and report the middle measurement.
-10. **Healthcare analytics:** Find the median of two sorted collections of numeric readings, assuming the data is appropriate to combine.
+10. **Healthcare analytics:** Find the median of two sorted collections of
+    numeric readings, assuming the data is appropriate to combine.
 11. **Performance engineering:** Find the median request duration across two sorted log batches.
 12. **Education:** Find the middle score among two sorted class-score lists.
 13. **Retail:** Find the median price across two sorted product-price lists.
@@ -418,10 +456,13 @@ The story can change while the underlying task stays the same. If each scenario 
 19. **Storage systems:** Find the median key across two sorted runs without creating a merged run.
 20. **Large datasets:** Determine the global median without loading the complete combined dataset into memory.
 
-These stories are equivalent only if the required output is truly the median of all observations, each occurrence counts, and the inputs are sorted under the same ordering.
+These stories are equivalent only if the required output is truly the median
+of all observations, each occurrence counts, and the inputs are sorted under
+the same ordering.
 
 ### M. Changes to the number of inputs
-These are related problems. The two-array solution may inspire an approach, but the algorithm and complexity need to be reconsidered.
+These are related problems. The two-array solution may inspire an approach,
+but the algorithm and complexity need to be reconsidered.
 
 1. Find the median of three sorted arrays.
 2. Find the median of four sorted arrays.
@@ -467,7 +508,9 @@ These change an important assumption and should not be treated as the original p
 9. Find the median when the values use a custom ordering.
 10. Find the median when the values are records sorted by a field that may be tied.
 
-First define the valid elements and ordering, then choose an algorithm. The standard partition inequalities assume both arrays are sorted under the same total ordering.
+First define the valid elements and ordering, then choose an algorithm. The
+standard partition inequalities assume both arrays are sorted under the same
+total ordering.
 
 ### P. Dynamic and repeated-query variants
 These are different problems because the data can change or the median must be maintained.
@@ -533,9 +576,12 @@ rows are components, not complete problem statements.
 7. **Partition phrasing:** “split into balanced halves / find the valid cut / locate the boundary between lower and upper halves.”
 8. **Application context:** “measurements / latencies / transaction amounts / timestamps / scores / sensor readings.”
 9. **Input scale:** “large arrays / highly unequal lengths / one empty input / duplicate-heavy inputs.”
-10. **Output convention:** “return the arithmetic median / return both central values / return the lower median / return the upper median.”
+10. **Output convention:** “return the arithmetic median / return both
+    central values / return the lower median / return the upper median.”
 
-**Rule:** A wording template creates an equivalent problem only if the objective, duplicate handling, ordering, and output convention remain the same. Changing any of those can change the mathematical problem.
+**Rule:** A wording template creates an equivalent problem only if the
+objective, duplicate handling, ordering, and output convention remain the
+same. Changing any of those can change the mathematical problem.
 
 ### T. A recognition checklist for any unfamiliar prompt
 When you see a new wording, ask:
@@ -553,7 +599,9 @@ When you see a new wording, ask:
 - Does the prompt actually ask for a different rank, quantile, weighted statistic, or number of arrays?
 - Are any domain-specific constraints changing the ordering or meaning of the median?
 
-If the answers confirm the original assumptions, recognize the core problem: **binary-search the partition in the shorter sorted array, rather than searching for the median value itself.**
+If the answers confirm the original assumptions, recognize the core problem:
+**binary-search the partition in the shorter sorted array, rather than
+searching for the median value itself.**
 
 ### U. Core algorithm reference
 
@@ -578,4 +626,6 @@ For the rank definition, partition invariant, proof, and cost analysis, use
 14. Explain how the solution changes for `k` arrays, linked lists, remote access, and repeated updates.
 15. Take any unfamiliar prompt and classify it using the checklist above.
 
-**Next:** use [the core article](../articles/01-partition-and-order-statistics.md) for the base algorithm or [the transfer map](transfer-map.md) for changed assumptions.
+**Next:** use [the core article](../articles/01-partition-and-order-statistics.md)
+for the base algorithm or [the transfer map](transfer-map.md) for changed
+assumptions.
