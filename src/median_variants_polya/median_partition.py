@@ -7,6 +7,13 @@ from ._numeric import _mean_of_two_ints, _require_sorted
 
 @dataclass(frozen=True, slots=True)
 class PartitionStep:
+    """One cut decision, including its indices and boundary values.
+
+    >>> step = PartitionStep(1, 1, 1, 1, 3, 2, 4, True, "stop")
+    >>> step.direction
+    'stop'
+    """
+
     i: int
     j: int
     candidate_count: int
@@ -24,6 +31,17 @@ def _partition_steps(
     *,
     validate: bool,
 ) -> Iterator[PartitionStep]:
+    """Yield each candidate cut while searching ascending integer arrays.
+
+    At least one array must contain a value. Set ``validate`` to scan both
+    inputs before searching.
+    >>> [(step.i, step.j) for step in _partition_steps([1, 3], [2], validate=False)]
+    [(0, 2), (1, 1)]
+
+    Time is O(1+log(min(m,n)+1)) boundary comparisons, where m and n are the
+    array lengths. Validation adds O(m+n) comparisons. The generator keeps O(1)
+    search state.
+    """
     if not nums1 and not nums2:
         raise ValueError("the median of two empty arrays is undefined")
     if validate:
@@ -70,10 +88,15 @@ def trace_median_sorted_arrays(
     *,
     validate: bool = False,
 ) -> list[PartitionStep]:
-    """Return each partition-search decision for two sorted integer arrays.
+    """Return the cut decisions for two ascending integer arrays.
 
-    Sortedness is a caller precondition. Set ``validate=True`` to check it at
-    an additional O(m+n) cost.
+    Duplicates count, and either array may be empty; both cannot be empty.
+    >>> [(step.i, step.j) for step in trace_median_sorted_arrays([1, 3], [2])]
+    [(0, 2), (1, 1)]
+
+    Time is O(1+log(min(m,n)+1)) boundary comparisons, where m and n are the
+    input lengths. Validation adds O(m+n) comparisons. The trace uses
+    O(1+log(min(m,n)+1)) space for its saved steps.
     """
     return list(_partition_steps(nums1, nums2, validate=validate))
 
@@ -86,11 +109,14 @@ def find_median_sorted_arrays(
 ) -> float:
     """Return the median of two ascending integer arrays.
 
-    The default search takes O(1 + log(min(m, n) + 1)) time and O(1)
-    auxiliary space.
-    Sortedness is a caller precondition; ``validate=True`` checks both arrays
-    first at an additional O(m+n) cost. The result is a float, so its
-    magnitude must fit the platform's finite floating-point range.
+    Duplicates count; either array may be empty, but not both. The default
+    search trusts sorted input; ``validate=True`` checks sorted order.
+    >>> find_median_sorted_arrays([1, 3], [2])
+    2.0
+
+    Time is O(1+log(min(m,n)+1)) boundary comparisons, where m and n are the
+    input lengths; validation changes this to O(m+n). Extra search space is
+    O(1). The result must fit a finite float.
     """
     total_length = len(nums1) + len(nums2)
     for step in _partition_steps(nums1, nums2, validate=validate):

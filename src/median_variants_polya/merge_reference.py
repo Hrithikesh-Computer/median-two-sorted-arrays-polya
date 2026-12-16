@@ -2,7 +2,15 @@ from ._numeric import _mean_of_two_ints, _require_sorted
 
 
 def merge_sorted_arrays(nums1: list[int], nums2: list[int]) -> list[int]:
-    """Return the full merge of two ascending integer arrays."""
+    """Return every value from two ascending integer arrays in sorted order.
+
+    Duplicates are retained; either input may be empty.
+    >>> merge_sorted_arrays([1, 3], [2])
+    [1, 2, 3]
+
+    Time is O(m+n) comparisons and copies, where m and n are input lengths.
+    The returned list uses O(m+n) space.
+    """
     _require_sorted(nums1, "nums1")
     _require_sorted(nums2, "nums2")
     merged: list[int] = []
@@ -20,7 +28,15 @@ def merge_sorted_arrays(nums1: list[int], nums2: list[int]) -> list[int]:
 
 
 def median_by_full_merge(nums1: list[int], nums2: list[int]) -> float:
-    """Return the median after fully merging; useful as a simple baseline."""
+    """Return the median after building the full sorted merge.
+
+    Inputs must be ascending integers and at least one must contain a value.
+    >>> median_by_full_merge([1, 3], [2])
+    2.0
+
+    Time is O(m+n) comparisons and copies, where m and n are input lengths.
+    The merged list uses O(m+n) space.
+    """
     if not nums1 and not nums2:
         raise ValueError("the median of two empty arrays is undefined")
     merged = merge_sorted_arrays(nums1, nums2)
@@ -31,5 +47,13 @@ def median_by_full_merge(nums1: list[int], nums2: list[int]) -> float:
 
 
 def find_median_sorted_arrays(nums1: list[int], nums2: list[int]) -> float:
-    """Compatibility name for the full-merge median reference."""
+    """Return the full-merge median reference result.
+
+    Inputs must be ascending integers and at least one must contain a value.
+    >>> find_median_sorted_arrays([1, 3], [2])
+    2.0
+
+    Time is O(m+n) comparisons and copies, where m and n are input lengths.
+    The merged list uses O(m+n) space.
+    """
     return median_by_full_merge(nums1, nums2)

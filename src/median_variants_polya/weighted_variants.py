@@ -8,7 +8,16 @@ def weighted_median_two_sorted(
     values1: Sequence[tuple[int, int]],
     values2: Sequence[tuple[int, int]],
 ) -> int:
-    """Return the lower weighted median for positive-weight, value-sorted inputs."""
+    """Return the first value whose cumulative weight reaches half the total.
+
+    Each input must be sorted by integer value and use positive integer
+    weights. At least one pair is required.
+    >>> weighted_median_two_sorted([(1, 1), (5, 3)], [(3, 2)])
+    3
+
+    Time is O(N) reads and comparisons, where N is the total number of pairs.
+    Extra space is O(1), apart from iterator state.
+    """
     weights = (weight for _, weight in chain(values1, values2))
     if any(not isinstance(weight, int) or isinstance(weight, bool) or weight <= 0 for weight in weights):
         raise ValueError("weights must be positive integers")

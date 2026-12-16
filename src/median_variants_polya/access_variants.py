@@ -8,7 +8,16 @@ from ._numeric import _mean_of_two_ints, _require_sorted
 
 
 def kth_smallest_k_sorted_arrays(arrays: Sequence[Sequence[int]], k: int) -> int:
-    """Select a one-based rank from sorted arrays using a lazy heap merge."""
+    """Return rank ``k`` across ascending integer arrays; rank 1 is the smallest.
+
+    Every array must be sorted, and ``k`` must be in the combined length.
+    >>> kth_smallest_k_sorted_arrays([[1, 4], [2, 3]], 3)
+    3
+
+    Time is O(N + a + k log(a+1)), where N is the combined length and a is
+    the number of arrays. Checks scan N values; the heap reads through rank k.
+    Extra heap space is O(a).
+    """
     for index, array in enumerate(arrays):
         _require_sorted(array, f"arrays[{index}]")
     total = sum(len(array) for array in arrays)
@@ -18,7 +27,16 @@ def kth_smallest_k_sorted_arrays(arrays: Sequence[Sequence[int]], k: int) -> int
 
 
 def kth_largest_k_sorted_arrays(arrays: Sequence[Sequence[int]], k: int) -> int:
-    """Select a one-based kth-largest value from sorted arrays."""
+    """Return the one-based kth-largest value from ascending integer arrays.
+
+    Every array must be sorted, and ``k`` must be in the combined length.
+    >>> kth_largest_k_sorted_arrays([[1, 4], [2, 3]], 2)
+    3
+
+    Time is O(N + a + r log(a+1)): N is the combined length, a the array
+    count, and r=N-k+1 the converted rank. Checks scan N values; the heap
+    stores one head per array. Extra space is O(a).
+    """
     total = sum(len(array) for array in arrays)
     if not 1 <= k <= total:
         raise ValueError("k must be between 1 and the combined length")
@@ -26,7 +44,15 @@ def kth_largest_k_sorted_arrays(arrays: Sequence[Sequence[int]], k: int) -> int:
 
 
 def median_k_sorted_arrays(arrays: Sequence[Sequence[int]]) -> float:
-    """Heap-merge through the middle; every array must be ascending."""
+    """Return the median of ascending integer arrays, allowing empty arrays.
+
+    At least one value is required; duplicates count separately.
+    >>> median_k_sorted_arrays([[1, 3], [2]])
+    2.0
+
+    Time is O(N + a + t log(a+1)): N is the combined length, a the array
+    count, and t the values emitted through the middle. Extra heap space is O(a).
+    """
     for index, array in enumerate(arrays):
         _require_sorted(array, f"arrays[{index}]")
     total = sum(len(array) for array in arrays)
@@ -52,9 +78,14 @@ def median_from_sorted_iterables(
 ) -> float:
     """Forward-merge known-length ascending streams through the middle rank.
 
-    The declared lengths must exactly match the streams. An iterator that
-    cannot be rewound cannot be checked for extra trailing values without
-    consuming the rest of the stream.
+    Both declared lengths must match their complete streams. At least one
+    stream must contain a value, and each stream must be ascending.
+    >>> median_from_sorted_iterables(iter([1, 3]), iter([2, 4]), 2, 2)
+    2.5
+
+    Time is O(N) reads, where N is the combined declared length, because
+    validation consumes both streams. Extra space is O(1): only heads, counts,
+    and central values are retained.
     """
     total = left_length + right_length
     if left_length < 0 or right_length < 0 or total == 0:
@@ -106,7 +137,19 @@ def kth_value_by_distributed_counts(
     minimum_value: int,
     maximum_value: int,
 ) -> int:
-    """Select a one-based rank from a bounded integer domain using a monotone count query."""
+    """Return rank ``k`` using exact counts over a bounded integer domain.
+
+    The callback counts values ``<= x``; all values must lie in the inclusive
+    bounds, and ranks start at 1.
+    >>> values = [1, 3, 3, 9]
+    >>> def count_at_most(x):
+    ...     return sum(value <= x for value in values)
+    >>> kth_value_by_distributed_counts(count_at_most, 3, 1, 9)
+    3
+
+    Time is O(1+log D) aggregate count requests for domain width D. Extra
+    coordinator space is O(1).
+    """
     if minimum_value > maximum_value or k < 1:
         raise ValueError("valid integer bounds and a positive rank are required")
     if count_at_most(minimum_value - 1) != 0:
@@ -130,7 +173,19 @@ def median_by_distributed_counts(
     minimum_value: int,
     maximum_value: int,
 ) -> float:
-    """Find an exact median via monotone counts over a bounded integer domain."""
+    """Return the exact median from counts over a bounded integer domain.
+
+    The callback must count all values ``<= x`` exactly; duplicates count, and
+    the inclusive domain must contain every value.
+    >>> values = [1, 3, 3, 9]
+    >>> def count_at_most(x):
+    ...     return sum(value <= x for value in values)
+    >>> median_by_distributed_counts(count_at_most, 4, 1, 9)
+    3.0
+
+    Time is O(1+log D) aggregate requests per central rank, where D is the
+    domain width. An even total needs two rank searches. Coordinator space is O(1).
+    """
     if total < 1:
         raise ValueError("total must be positive")
     if count_at_most(minimum_value - 1) != 0 or count_at_most(maximum_value) != total:

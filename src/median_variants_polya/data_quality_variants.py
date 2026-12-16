@@ -9,7 +9,15 @@ from .selection_variants import median_by_partial_merge
 
 
 def median_unsorted(values1: Iterable[int], values2: Iterable[int]) -> float:
-    """Sort once, then inspect the middle; O(N log N) time and O(N) space."""
+    """Return the median after sorting two integer inputs in any order.
+
+    Duplicates count, and at least one value is required.
+    >>> median_unsorted([5, 1], [4, 2, 3])
+    3.0
+
+    Time is O(N log N) comparisons to sort N values. Extra space is O(N) for
+    the sorted copy.
+    """
     values = sorted(chain(values1, values2))
     if not values:
         raise ValueError("the median of two empty inputs is undefined")
@@ -20,7 +28,17 @@ def median_unsorted(values1: Iterable[int], values2: Iterable[int]) -> float:
 
 
 def median_k_displaced(values: Sequence[int], max_displacement: int) -> float:
-    """Select the middle when each item is at most k ranks from sorted order."""
+    """Return the median when every value is within the promised displacement.
+
+    The non-negative bound must be true: each value is at most that many ranks
+    from its final sorted position. The function does not check the promise.
+    >>> median_k_displaced([2, 1, 3], 1)
+    2.0
+
+    Time is O(q log(h+1)) heap operations. Here, N is input length, d is the
+    bound, h=min(N,d+1), and q is the number pushed through the middle.
+    Extra heap space is O(h).
+    """
     if not values:
         raise ValueError("the median of an empty sequence is undefined")
     if max_displacement < 0:
@@ -48,7 +66,15 @@ def median_with_mixed_directions(
     descending1: bool = False,
     descending2: bool = False,
 ) -> float:
-    """Reverse inputs marked descending, then use a forward partial merge."""
+    """Return the median after reversing inputs marked as descending.
+
+    Unmarked inputs must be ascending integers; at least one input is non-empty.
+    >>> median_with_mixed_directions([1, 3, 5], [8, 6, 4], descending2=True)
+    4.5
+
+    Time is O(N) reads and sortedness checks, where N is the combined length.
+    Extra space is O(R), where R is the length of inputs copied for reversal.
+    """
     ascending1 = list(reversed(values1)) if descending1 else values1
     ascending2 = list(reversed(values2)) if descending2 else values2
     return median_by_partial_merge(ascending1, ascending2)
@@ -58,7 +84,15 @@ def median_ignoring_missing(
     values1: Iterable[int | None],
     values2: Iterable[int | None],
 ) -> float:
-    """Ignore None by explicit policy, then sort the remaining observations."""
+    """Return the median after ignoring every ``None`` value.
+
+    All other values must be integers; no missing value is imputed.
+    >>> median_ignoring_missing([1, None, 5], [None, 3])
+    3.0
+
+    Time is O(N+M log M): N is the number read and M is the number present.
+    Extra space is O(M) for the sorted present values.
+    """
     present = sorted(value for value in chain(values1, values2) if value is not None)
     if not present:
         raise ValueError("no non-missing values are available")
@@ -69,7 +103,15 @@ def median_ignoring_missing(
 
 
 def median_from_frequencies(frequencies: Mapping[int, int]) -> float:
-    """Select central ranks from value counts without expanding repeated values."""
+    """Return the median from integer-value counts without expanding copies.
+
+    Counts must be non-negative integers with a positive total.
+    >>> median_from_frequencies({1: 2, 3: 1, 8: 1})
+    2.0
+
+    Time is O(u log u) to sort u distinct keys, then scan cumulative counts.
+    Extra space is O(u) for the sorted key-count pairs.
+    """
     counts = tuple(frequencies.values())
     if any(not isinstance(count, int) or isinstance(count, bool) or count < 0 for count in counts):
         raise ValueError("frequencies must be non-negative integers")

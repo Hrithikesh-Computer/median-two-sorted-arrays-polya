@@ -19,8 +19,8 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 python_files = ["test_*.py"]
-testpaths = ["tests"]
-addopts = "-q"
+testpaths = ["tests", "src/median_variants_polya"]
+addopts = ["-q", "--doctest-modules"]
 
 [tool.ruff]
 line-length = 120

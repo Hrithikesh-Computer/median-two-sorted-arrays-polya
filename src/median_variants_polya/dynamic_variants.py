@@ -9,24 +9,81 @@ from ._numeric import _mean_of_two_ints
 
 
 class MedianCollection:
-    """Simple sorted-list baseline; updates take O(n) time."""
+    """Keep integer values sorted for simple median updates.
+
+    Duplicate values are kept separately. The collection may be empty, but
+    ``median`` then raises ``ValueError``.
+    >>> values = MedianCollection()
+    >>> values.add(1)
+    >>> values.add(3)
+    >>> values.median()
+    2.0
+
+    Add and remove take O(n) shifts; median reads take O(1). The list uses
+    O(n) space for n stored values.
+    """
 
     def __init__(self) -> None:
+        """Create an empty collection.
+
+        >>> len(MedianCollection())
+        0
+
+        Time and extra space are O(1).
+        """
         self._values: list[int] = []
 
     def __len__(self) -> int:
+        """Return the number of stored values.
+
+        >>> len(MedianCollection())
+        0
+
+        Time and extra space are O(1).
+        """
         return len(self._values)
 
     def add(self, value: int) -> None:
+        """Insert one integer, keeping duplicates as separate values.
+
+        >>> values = MedianCollection()
+        >>> values.add(4)
+        >>> values.median()
+        4.0
+
+        Time is O(n) shifts, where n is the current length. Storage is O(n).
+        """
         insort(self._values, value)
 
     def remove(self, value: int) -> None:
+        """Remove one matching value or raise ``KeyError`` if it is absent.
+
+        >>> values = MedianCollection()
+        >>> values.add(4)
+        >>> values.remove(4)
+        >>> len(values)
+        0
+
+        Time is O(n) search and shifts, where n is current length. The collection
+        uses O(n) space.
+        """
         index = bisect_left(self._values, value)
         if index == len(self._values) or self._values[index] != value:
             raise KeyError(value)
         self._values.pop(index)
 
     def median(self) -> float:
+        """Return the middle value or the mean of both middle values.
+
+        The collection must not be empty.
+        >>> values = MedianCollection()
+        >>> values.add(1)
+        >>> values.add(3)
+        >>> values.median()
+        2.0
+
+        Time and extra space are O(1); indexing reads the middle values.
+        """
         if not self._values:
             raise ValueError("the median of an empty collection is undefined")
         middle = len(self._values) // 2
@@ -36,15 +93,30 @@ class MedianCollection:
 
 
 class TwoHeapMedianCollection:
-    """Maintain a dynamic median with two heaps and lazy deletion.
+    """Maintain a median as integer values are inserted and removed.
 
-    Insertions and removals are O(log(n + 1)) amortized. Periodic heap
-    rebuilding bounds stale entries to a constant factor of the live size.
+    Duplicate values count separately; remove deletes one occurrence.
+    >>> values = TwoHeapMedianCollection()
+    >>> values.add(1)
+    >>> values.add(3)
+    >>> values.median()
+    2.0
+
+    Add, remove, and median take O(log(n+1)) amortized heap operations, where
+    n is the live value count. The heaps and counters use O(n+1) space,
+    including stale entries.
     """
 
     _REBUILD_SLACK = 64
 
     def __init__(self) -> None:
+        """Create an empty two-heap collection.
+
+        >>> len(TwoHeapMedianCollection())
+        0
+
+        Time and extra space are O(1).
+        """
         self._lower: list[int] = []
         self._upper: list[int] = []
         self._delayed: Counter[int] = Counter()
@@ -53,9 +125,26 @@ class TwoHeapMedianCollection:
         self._upper_size = 0
 
     def __len__(self) -> int:
+        """Return the number of live values, excluding delayed removals.
+
+        >>> len(TwoHeapMedianCollection())
+        0
+
+        Time and extra space are O(1).
+        """
         return self._lower_size + self._upper_size
 
     def add(self, value: int) -> None:
+        """Insert one integer into the lower or upper heap.
+
+        >>> values = TwoHeapMedianCollection()
+        >>> values.add(4)
+        >>> values.median()
+        4.0
+
+        Time is O(log(n+1)) amortized heap work, where n is the live size.
+        The collection uses O(n+1) space.
+        """
         self._prune_lower()
         if not self._lower or value <= -self._lower[0]:
             heappush(self._lower, -value)
@@ -67,6 +156,17 @@ class TwoHeapMedianCollection:
         self._rebalance()
 
     def remove(self, value: int) -> None:
+        """Remove one occurrence or raise ``KeyError`` if it is absent.
+
+        >>> values = TwoHeapMedianCollection()
+        >>> values.add(4)
+        >>> values.remove(4)
+        >>> len(values)
+        0
+
+        Time is O(log(n+1)) amortized heap work, where n is the live size.
+        The collection uses O(n+1) space.
+        """
         if self._counts[value] == 0:
             raise KeyError(value)
         self._prune_lower()
@@ -89,6 +189,18 @@ class TwoHeapMedianCollection:
         self._maybe_rebuild()
 
     def median(self) -> float:
+        """Return the middle value or mean of the two middle values.
+
+        The collection must contain at least one value.
+        >>> values = TwoHeapMedianCollection()
+        >>> values.add(1)
+        >>> values.add(3)
+        >>> values.median()
+        2.0
+
+        Time is O(log(n+1)) amortized for pruning stale entries, where n is the
+        live size. Extra space remains O(n+1) for the collection.
+        """
         if not self:
             raise ValueError("the median of an empty collection is undefined")
         self._prune_lower()
@@ -147,7 +259,16 @@ class TwoHeapMedianCollection:
 
 
 def sliding_window_medians(values: Sequence[int], window_size: int) -> list[float]:
-    """Compute every window median with two heaps in O(n log(window_size + 1)) time."""
+    """Return a median for every fixed-size window of integer values.
+
+    ``window_size`` must be from 1 through the input length.
+    >>> sliding_window_medians([1, 3, -1], 2)
+    [2.0, 1.0]
+
+    Time is O(n log(window_size+1)) amortized heap work, where n is input
+    length. Auxiliary space is O(window_size); the output uses
+    O(n-window_size+1) space.
+    """
     if not 1 <= window_size <= len(values):
         raise ValueError("window_size must be between 1 and the input length")
 

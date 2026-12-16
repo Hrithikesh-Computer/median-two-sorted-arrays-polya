@@ -3,12 +3,23 @@ from __future__ import annotations
 from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Sequence
 from math import ceil, floor, isnan
+from typing import TypeVar
 
 from ._numeric import _mean_of_two_ints, _require_sorted
 
+_Record = TypeVar("_Record")
+
 
 def median_by_partial_merge(nums1: Sequence[int], nums2: Sequence[int]) -> float:
-    """Visit only through the middle; inputs must be ascending integers."""
+    """Return the median by reading the two ascending arrays in order.
+
+    Duplicates count, and at least one array must be non-empty.
+    >>> median_by_partial_merge([1, 3], [2, 4])
+    2.5
+
+    Time is O(m+n), where m and n are the input lengths: sortedness checks
+    scan both arrays before middle values are read. Extra space is O(1).
+    """
     total = len(nums1) + len(nums2)
     if total == 0:
         raise ValueError("the median of two empty arrays is undefined")
@@ -36,7 +47,16 @@ def median_by_partial_merge(nums1: Sequence[int], nums2: Sequence[int]) -> float
 
 
 def kth_smallest_two_sorted(nums1: Sequence[int], nums2: Sequence[int], k: int) -> int:
-    """Select a one-based rank from ascending integer arrays by binary-searching a cut."""
+    """Return rank ``k`` from two ascending integer arrays; rank 1 is smallest.
+
+    Duplicates count, and ``k`` must be in the combined length.
+    >>> kth_smallest_two_sorted([1, 3], [2, 4], 3)
+    3
+
+    Time is O(m+n+log(min(m,n)+1)), where m and n are the input lengths:
+    validation scans both arrays, then the shorter-array cut is searched.
+    Extra space is O(1).
+    """
     if not 1 <= k <= len(nums1) + len(nums2):
         raise ValueError("k must be between 1 and the combined length")
     _require_sorted(nums1, "nums1")
@@ -64,7 +84,16 @@ def kth_smallest_two_sorted(nums1: Sequence[int], nums2: Sequence[int], k: int) 
 
 
 def kth_largest_two_sorted(nums1: Sequence[int], nums2: Sequence[int], k: int) -> int:
-    """Convert kth-largest to the corresponding one-based kth-smallest rank."""
+    """Return the one-based kth-largest value from two ascending arrays.
+
+    Duplicates count, and ``k`` must be in the combined length.
+    >>> kth_largest_two_sorted([1, 3], [2, 4], 2)
+    3
+
+    Time is O(m+n+log(min(m,n)+1)), where m and n are the input lengths.
+    Validation scans both arrays; the cut search uses boundary reads.
+    Extra space is O(1).
+    """
     total = len(nums1) + len(nums2)
     if not 1 <= k <= total:
         raise ValueError("k must be between 1 and the combined length")
@@ -72,7 +101,16 @@ def kth_largest_two_sorted(nums1: Sequence[int], nums2: Sequence[int], k: int) -
 
 
 def kth_smallest_two_sorted_by_elimination(nums1: Sequence[int], nums2: Sequence[int], k: int) -> int:
-    """Select a one-based rank by recursively discarding an impossible prefix."""
+    """Return rank ``k`` by discarding prefixes that cannot contain it.
+
+    Inputs must be ascending integer arrays; rank 1 is the smallest value.
+    >>> kth_smallest_two_sorted_by_elimination([1, 3], [2, 4], 3)
+    3
+
+    Time is O(m+n+log(k+1)), where m and n are input lengths and k is the
+    requested rank. Checks scan inputs; each recursive step discards a prefix.
+    The recursion stack uses O(log(k+1)) space.
+    """
     if not 1 <= k <= len(nums1) + len(nums2):
         raise ValueError("k must be between 1 and the combined length")
     _require_sorted(nums1, "nums1")
@@ -97,7 +135,16 @@ def kth_smallest_two_sorted_by_elimination(nums1: Sequence[int], nums2: Sequence
 
 
 def kth_largest_two_sorted_by_elimination(nums1: Sequence[int], nums2: Sequence[int], k: int) -> int:
-    """Select a one-based kth-largest rank using prefix elimination."""
+    """Return rank ``k`` from the largest end using prefix elimination.
+
+    Inputs must be ascending integer arrays; ``k`` starts at 1.
+    >>> kth_largest_two_sorted_by_elimination([1, 3], [2, 4], 2)
+    3
+
+    Time is O(m+n+log(r+1)), where m and n are input lengths, N is their
+    combined length, and r=N-k+1 is the converted rank. The recursion stack
+    uses O(log(r+1)) space.
+    """
     total = len(nums1) + len(nums2)
     if not 1 <= k <= total:
         raise ValueError("k must be between 1 and the combined length")
@@ -105,7 +152,16 @@ def kth_largest_two_sorted_by_elimination(nums1: Sequence[int], nums2: Sequence[
 
 
 def median_by_kth_elimination(nums1: Sequence[int], nums2: Sequence[int]) -> float:
-    """Find a median by selecting one or both central ranks via prefix elimination."""
+    """Return the median by selecting its central rank or ranks.
+
+    Inputs must be ascending integer arrays, and at least one must be non-empty.
+    >>> median_by_kth_elimination([1, 3], [2, 4])
+    2.5
+
+    Time is O(m+n+log(N+1)): m and n are input lengths, and N is their total.
+    Checks scan inputs; prefix elimination finds at most two ranks. The
+    recursion stack uses O(log(N+1)) space.
+    """
     total = len(nums1) + len(nums2)
     if total == 0:
         raise ValueError("the median of two empty arrays is undefined")
@@ -117,7 +173,15 @@ def median_by_kth_elimination(nums1: Sequence[int], nums2: Sequence[int]) -> flo
 
 
 def central_values_two_sorted(nums1: Sequence[int], nums2: Sequence[int]) -> tuple[int, ...]:
-    """Return one central value for odd length, or both for even length."""
+    """Return the central value, or both central values when length is even.
+
+    Inputs must be ascending integer arrays, and at least one must be non-empty.
+    >>> central_values_two_sorted([1, 3], [2, 4])
+    (2, 3)
+
+    Time is O(m+n+log(min(m,n)+1)), where m and n are input lengths. Each rank
+    query validates the arrays and searches a cut. Extra space is O(1).
+    """
     total = len(nums1) + len(nums2)
     if total == 0:
         raise ValueError("the median of two empty arrays is undefined")
@@ -130,7 +194,15 @@ def central_values_two_sorted(nums1: Sequence[int], nums2: Sequence[int]) -> tup
 
 
 def lower_median_two_sorted(nums1: Sequence[int], nums2: Sequence[int]) -> int:
-    """Return the lower central value; for odd totals it is the ordinary median."""
+    """Return the lower central value from two ascending integer arrays.
+
+    Duplicates count; for an odd total this is the ordinary median.
+    >>> lower_median_two_sorted([1, 3], [2, 4])
+    2
+
+    Time is O(m+n+log(min(m,n)+1)), where m and n are input lengths. Sortedness
+    checks scan inputs before one cut search. Extra space is O(1).
+    """
     total = len(nums1) + len(nums2)
     if total == 0:
         raise ValueError("the median of two empty arrays is undefined")
@@ -138,7 +210,15 @@ def lower_median_two_sorted(nums1: Sequence[int], nums2: Sequence[int]) -> int:
 
 
 def upper_median_two_sorted(nums1: Sequence[int], nums2: Sequence[int]) -> int:
-    """Return the upper central value; for odd totals it is the ordinary median."""
+    """Return the upper central value from two ascending integer arrays.
+
+    Duplicates count; for an odd total this is the ordinary median.
+    >>> upper_median_two_sorted([1, 3], [2, 4])
+    3
+
+    Time is O(m+n+log(min(m,n)+1)), where m and n are input lengths. Sortedness
+    checks scan inputs before one cut search. Extra space is O(1).
+    """
     total = len(nums1) + len(nums2)
     if total == 0:
         raise ValueError("the median of two empty arrays is undefined")
@@ -146,7 +226,15 @@ def upper_median_two_sorted(nums1: Sequence[int], nums2: Sequence[int]) -> int:
 
 
 def extremes_two_sorted(nums1: Sequence[int], nums2: Sequence[int]) -> tuple[int, int]:
-    """Return minimum and maximum from ascending inputs."""
+    """Return the smallest and largest values from ascending integer arrays.
+
+    At least one array must contain a value; duplicates are preserved.
+    >>> extremes_two_sorted([2, 4], [1, 5])
+    (1, 5)
+
+    Time is O(m+n), where m and n are input lengths, because both arrays are
+    checked for sorted order. Extra space is O(1).
+    """
     if not nums1 and not nums2:
         raise ValueError("at least one value is required")
     _require_sorted(nums1, "nums1")
@@ -159,7 +247,13 @@ def extremes_two_sorted(nums1: Sequence[int], nums2: Sequence[int]) -> tuple[int
 def rank_bounds(nums1: Sequence[int], nums2: Sequence[int], target: int | float) -> tuple[int, int]:
     """Count integer values below and at-or-below a numeric target.
 
-    Finite or infinite integer/float targets are accepted; NaN is undefined.
+    Inputs must be ascending integer arrays. Finite or infinite numeric targets
+    are accepted, but NaN is not.
+    >>> rank_bounds([1, 2, 2], [2, 4], 2)
+    (1, 4)
+
+    Time is O(m+n), where m and n are input lengths: sortedness checks scan
+    both arrays, followed by two binary searches. Extra space is O(1).
     """
     if isinstance(target, float) and isnan(target):
         raise ValueError("target must not be NaN")
@@ -172,10 +266,17 @@ def rank_bounds(nums1: Sequence[int], nums2: Sequence[int], target: int | float)
 
 
 def _require_sorted_by_key(
-    items: Sequence[object],
-    key: Callable[[object], int | float | str],
+    items: Sequence[_Record],
+    key: Callable[[_Record], int | float | str],
     name: str,
 ) -> None:
+    """Check that record keys are comparable, non-NaN, and non-decreasing.
+
+    >>> _require_sorted_by_key([{"score": 1}], lambda item: item["score"], "items") is None
+    True
+
+    Time is O(n) key calls for n records. Extra space is O(1).
+    """
     previous_key: int | float | str | None = None
     for item in items:
         current_key = key(item)
@@ -187,7 +288,16 @@ def _require_sorted_by_key(
 
 
 def quantile_linear(nums1: Sequence[int], nums2: Sequence[int], p: float) -> float:
-    """Interpolate at p * (N - 1); other quantile conventions need another rank rule."""
+    """Interpolate between ranks at fraction ``p`` of the sorted observations.
+
+    Inputs must be ascending integer arrays; ``p`` must be from 0 to 1.
+    >>> quantile_linear([1, 3], [2, 4], 0.25)
+    1.75
+
+    Time is O(m+n+log(min(m,n)+1)), where m and n are input lengths.
+    Validation scans both arrays; up to two cuts find adjacent ranks.
+    Extra space is O(1).
+    """
     if not 0.0 <= p <= 1.0:
         raise ValueError("p must be between 0 and 1")
     total = len(nums1) + len(nums2)
@@ -205,15 +315,21 @@ def quantile_linear(nums1: Sequence[int], nums2: Sequence[int], p: float) -> flo
 
 
 def kth_smallest_two_sorted_by_key(
-    items1: Sequence[object],
-    items2: Sequence[object],
+    items1: Sequence[_Record],
+    items2: Sequence[_Record],
     k: int,
-    key: Callable[[object], int | float | str],
-) -> object:
-    """Select records by shared integer, float, or string keys.
+    key: Callable[[_Record], int | float | str],
+) -> _Record:
+    """Return rank ``k`` by comparing shared keys, not whole records.
 
-    Both inputs must be key-sorted, key results must be mutually comparable,
-    and floating-point NaN keys are not supported.
+    Both inputs must be sorted by mutually comparable integer, float, or string
+    keys. Duplicate keys count separately, and NaN keys are not supported.
+    >>> kth_smallest_two_sorted_by_key([{"score": 1}], [{"score": 2}], 1, lambda item: item["score"])
+    {'score': 1}
+
+    Time is O(m+n+log(min(m,n)+1)) key calls, where m and n are input lengths.
+    Validation checks every key; the cut search checks boundary keys.
+    Extra space is O(1).
     """
     if not 1 <= k <= len(items1) + len(items2):
         raise ValueError("k must be between 1 and the combined length")
@@ -242,11 +358,20 @@ def kth_smallest_two_sorted_by_key(
 
 
 def central_records_by_key(
-    items1: Sequence[object],
-    items2: Sequence[object],
-    key: Callable[[object], int | float | str],
-) -> tuple[object, ...]:
-    """Return the central record(s); records are not arithmetically averaged."""
+    items1: Sequence[_Record],
+    items2: Sequence[_Record],
+    key: Callable[[_Record], int | float | str],
+) -> tuple[_Record, ...]:
+    """Return the central record or records without averaging them.
+
+    Both inputs must be sorted by the same comparable key; at least one record
+    is required. Equal keys are allowed.
+    >>> central_records_by_key([{"score": 1}, {"score": 3}], [{"score": 2}, {"score": 4}], lambda item: item["score"])
+    ({'score': 2}, {'score': 3})
+
+    Time is O(m+n+log(min(m,n)+1)) key calls, where m and n are input lengths.
+    Even totals select two ranks. Extra search space is O(1).
+    """
     total = len(items1) + len(items2)
     if total == 0:
         raise ValueError("the median of two empty arrays is undefined")
