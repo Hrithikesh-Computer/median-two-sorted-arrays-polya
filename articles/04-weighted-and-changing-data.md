@@ -88,7 +88,7 @@ and `w` the sliding-window width.
 | Weighted median | `O(N)` validation and merge reads | `O(1)` |
 | `MedianCollection` update | `O(w)` list shifts; median read `O(1)` | `O(w)` |
 | Two-heap update | `O(log(w+1))` amortized heap operations; stale entries are pruned/rebuilt | `O(w)` |
-| Two-heap sliding windows | `O(n log(w+1))` amortized updates | `O(w)` |
+| Two-heap sliding windows | `O(n log(w+1))` amortized updates | `O(w)` auxiliary + `O(n-w+1)` output |
 | Sorted-list sliding-window baseline | `O(nw)` total shifts | `O(w)` |
 
 The weighted algorithm chooses the lower value when a prefix lands exactly at
