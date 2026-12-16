@@ -53,7 +53,12 @@ def main() -> int:
         pytest = [python, "-m", "pytest"]
         coverage_enabled = importlib.util.find_spec("pytest_cov") is not None
         if coverage_enabled:
-            pytest.extend(["--cov=.", f"--cov-report=json:{coverage_path}"])
+            pytest.extend(
+                [
+                    "--cov=median_variants_polya",
+                    f"--cov-report=json:{coverage_path}",
+                ]
+            )
         test_result = run(pytest, env)
 
         summary_pattern = re.compile(r"\b(?:passed|failed|error|errors|skipped|xfailed|xpassed)\b")
