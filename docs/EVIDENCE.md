@@ -17,8 +17,8 @@ made here.
 | The architecture marks caller inputs as untrusted and routes the public variants through contract-specific implementations and reference tests. | [architecture source](architecture.mmd), [README architecture](../README.md#architecture), [transfer map](transfer-map.md) | L1 | 2026-12-16; source and contract links reviewed |
 | The README failure table links unsorted and empty inputs, rank boundaries, numeric limits, and contract mismatch to stated validation or testing behavior. | [failure table](../README.md#how-this-fails), [variant tests](../tests/test_variants.py), [base implementation](../src/median_variants_polya/median_partition.py) | L1 | 2026-12-16; tests and handling notes reviewed |
 | The accepted ADRs preserve a base partition method and reject implicit sorting/coercion as a universal normalization policy. | [ADR-001](adr/ADR-001-partition-for-base-contract.md), [ADR-003](adr/ADR-003-no-implicit-normalization.md) | L0 | 2026-12-16; design decisions recorded, no universal input validator claimed |
-| The 71-test suite, Ruff, mypy, and `pip-audit` pass locally; `pip-audit` skips the median project package itself because it is not on PyPI. | [tests](../tests/), [security workflow](../.github/workflows/security.yml), [locked dependencies](../uv.lock) | L2 | 2026-12-16; local tests/lint/type/audit commands passed |
-| The security workflow configures Gitleaks, CodeQL, and SPDX SBOM generation with immutable action references. | [security workflow](../.github/workflows/security.yml) | L1 | 2026-12-16; configuration reviewed, remote execution not verified |
+| The test suite enforces an 80% statement-coverage floor for the package, and `pip-audit` skips the median project package itself because it is not on PyPI. | [tests](../tests/), [CI workflow](../.github/workflows/tests.yml), [locked dependencies](../uv.lock) | L2 | Coverage is measured against `median_variants_polya` only |
+| The security workflow configures Gitleaks, CodeQL, and SPDX SBOM generation with immutable action references. | [security workflow](../.github/workflows/security.yml), [remote Security runs](https://github.com/Hrithikesh-Computer/median-two-sorted-arrays-polya/actions/workflows/security.yml) | L1 | Configuration reviewed; see linked workflow history for remote status |
 | The package has a deterministic offline `make demo` entry point that returns the median of a fixed two-array fixture. | [demo script](../scripts/demo.py), [Makefile](../Makefile) | L1 | 2026-12-16; demo and 71-test suite passed |
 | Related-project navigation links the Pólya problem-solving repo, public LLM POC, and bounded agent-system research. | [Related Projects](../README.md#related-projects) | L1 | 2026-12-16; README links and repository boundaries reviewed |
 | The repository defines decision, review, test, and trade-off principles plus PR/issue contract and evidence checklists and an onboarding path. | [principles](PRINCIPLES.md), [contributing](../CONTRIBUTING.md), [PR template](../.github/PULL_REQUEST_TEMPLATE.md), [issue templates](../.github/ISSUE_TEMPLATE/) | L1 | 2026-12-16; artifacts reviewed locally |
@@ -32,8 +32,8 @@ locked environment.
 <!-- evidence-status:start -->
 | Check | Result | Last verified |
 |---|---|---|
-| Tests | 71 passed in 1.00s | 2026-12-16 |
-| Coverage | not configured (pytest-cov unavailable) | 2026-12-16 |
-| Ruff | PASS | 2026-12-16 |
-| Dependency audit | PASS | 2026-12-16 |
+| Tests | 74 passed in 0.59s | 2026-12-17 |
+| Coverage | 94.36% statement coverage | 2026-12-17 |
+| Ruff | PASS | 2026-12-17 |
+| Dependency audit | PASS | 2026-12-17 |
 <!-- evidence-status:end -->

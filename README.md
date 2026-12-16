@@ -18,6 +18,7 @@ merge or sorted references.
 uv sync --locked --extra test
 uv run --locked --extra test python -m pytest
 uv run --locked --extra test python scripts/demo.py
+uv run --locked --extra test python scripts/benchmark_base.py
 ```
 
 ## Package release
@@ -52,6 +53,10 @@ articles. Read [more sequences and access models](articles/02-many-sequences-and
 [approximation and problem boundaries](articles/05-approximation-and-boundaries.md).
 The [problem-recognition catalogue](docs/problem-recognition.md) is the single
 home for prompt families and wording variants.
+
+The optional benchmark compares the base partition method with a full-merge
+reference on deterministic inputs. Its timings are local observations, not a
+portable performance guarantee or a comparison of every variant.
 
 ## Architecture
 
@@ -134,8 +139,8 @@ See the [evidence ledger](docs/EVIDENCE.md) for claim-to-evidence links and the 
 | Unsorted input when validation is requested | Reject the input instead of silently normalizing it. | Covered by [`tests/test_variants.py`](tests/test_variants.py); local suite result is recorded in the evidence ledger. |
 | NaN ranks/quantiles and invalid boundaries | Reject undefined values and out-of-contract arguments. | Covered by [`tests/test_variants.py`](tests/test_variants.py). |
 | Prompt injection or tool-argument tampering | Not applicable: this package has no model or tool runtime. | No LLM-specific defense is claimed. |
-| Secret-like values in repository history | Scan commits with Gitleaks. | Workflow configured; remote execution has not yet been verified. |
-| Vulnerable locked dependencies | Audit the locked test environment and generate an SBOM in CI. | Pass locally: no known dependency vulnerabilities; the median project package itself is skipped by `pip-audit`. Remote workflow execution is unverified. |
+| Secret-like values in repository history | Scan commits with Gitleaks. | Workflow configured; see the linked [Security run history](https://github.com/Hrithikesh-Computer/median-two-sorted-arrays-polya/actions/workflows/security.yml) for remote status. |
+| Vulnerable locked dependencies | Audit the locked test environment and generate an SBOM in CI. | Local audit status is recorded in the evidence ledger; the median project package itself is skipped by `pip-audit`. See the linked Security workflow for remote status. |
 
 ## Install and use
 
@@ -161,11 +166,14 @@ print(median)
 print(lower, upper)
 ```
 
-Run `python -m pytest`, `python -m ruff check .`,
+Run `python -m pytest --cov=median_variants_polya --cov-report=term-missing
+--cov-fail-under=80`, `python -m ruff check .`,
 `python -m ruff format --check .`, `python -m mypy src/median_variants_polya`,
-and `python -m pip_audit`. CI tests Python 3.12 and 3.13 and retains the
+and `python -m pip_audit`. CI tests Python 3.12 and 3.13, enforces 80%
+package statement coverage, and retains the
 confirmed wheel-import smoke test.
-For an offline deterministic demonstration, run `make demo`.
+For an offline deterministic demonstration, run `make demo`; for a local
+partition-versus-reference timing sample, run `make benchmark`.
 
 ## Base contract
 
