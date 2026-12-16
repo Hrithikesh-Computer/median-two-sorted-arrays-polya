@@ -16,9 +16,7 @@ START = "<!-- evidence-status:start -->"
 END = "<!-- evidence-status:end -->"
 
 
-def run(
-    command: list[str], env: dict[str, str] | None = None
-) -> subprocess.CompletedProcess[str]:
+def run(command: list[str], env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
     result = subprocess.run(
         command,
         cwd=ROOT,
@@ -58,9 +56,7 @@ def main() -> int:
             pytest.extend(["--cov=.", f"--cov-report=json:{coverage_path}"])
         test_result = run(pytest, env)
 
-        summary_pattern = re.compile(
-            r"\b(?:passed|failed|error|errors|skipped|xfailed|xpassed)\b"
-        )
+        summary_pattern = re.compile(r"\b(?:passed|failed|error|errors|skipped|xfailed|xpassed)\b")
         test_summary = next(
             (
                 line.strip().strip("= ")
@@ -70,17 +66,13 @@ def main() -> int:
             f"no pytest summary (exit {test_result.returncode})",
         )
         if test_result.returncode:
-            test_status = (
-                f"FAIL (exit {test_result.returncode}; {test_summary})"
-            )
+            test_status = f"FAIL (exit {test_result.returncode}; {test_summary})"
         else:
             test_status = test_summary
 
         if coverage_enabled and coverage_path.exists():
             coverage_data = json.loads(coverage_path.read_text(encoding="utf-8"))
-            coverage_status = (
-                f"{coverage_data['totals']['percent_covered']:.2f}% statement coverage"
-            )
+            coverage_status = f"{coverage_data['totals']['percent_covered']:.2f}% statement coverage"
         elif coverage_enabled:
             coverage_status = "not reported (pytest or coverage failed)"
         else:
@@ -91,11 +83,7 @@ def main() -> int:
             lint_result = None
         else:
             lint_result = run([python, "-m", "ruff", "check", "."])
-            lint_status = (
-                "PASS"
-                if lint_result.returncode == 0
-                else f"FAIL (exit {lint_result.returncode})"
-            )
+            lint_status = "PASS" if lint_result.returncode == 0 else f"FAIL (exit {lint_result.returncode})"
 
         if importlib.util.find_spec("pip_audit") is None:
             audit_status = "not configured (pip-audit unavailable)"
@@ -104,9 +92,7 @@ def main() -> int:
             audit_result = run([python, "-m", "pip_audit"])
             audit_status = "PASS"
             if audit_result.returncode:
-                audit_status = (
-                    f"FAIL ({failure_detail(audit_result)})"
-                )
+                audit_status = f"FAIL ({failure_detail(audit_result)})"
 
     rows = [
         "| Check | Result | Last verified |",
