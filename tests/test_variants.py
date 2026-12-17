@@ -110,6 +110,84 @@ def test_small_partition_matrix_exhaustive_against_merge() -> None:
                     assert median_by_full_merge(left, right) == expected
 
 
+def test_deterministic_random_partition_differential_against_full_merge() -> None:
+    rng = random.Random(20261217)
+
+    for case_index in range(2_000):
+        left_length = rng.randint(0, 30)
+        right_length = rng.randint(0, 30)
+        left = sorted(rng.randint(-10**6, 10**6) for _ in range(left_length))
+        right = sorted(rng.randint(-10**6, 10**6) for _ in range(right_length))
+
+        if not left and not right:
+            right = [0]
+
+        expected = median_by_full_merge(left, right)
+        actual = find_median_sorted_arrays(left, right)
+
+        assert actual == expected, (
+            f"random case {case_index}: "
+            f"left={left!r}, right={right!r}, expected={expected!r}, actual={actual!r}"
+        )
+
+
+@pytest.mark.parametrize(
+    ("left", "right", "expected"),
+    [
+        ([], [8], 8.0),
+        ([8], [], 8.0),
+        ([], [5, 7], 6.0),
+        ([5, 7], [], 6.0),
+        ([1, 2, 3, 10], [4, 5, 6, 7, 8], 5.0),
+        ([1, 2], [3, 4], 2.5),
+        ([-100, -1, 0, 7], [-50, 2, 2, 2, 100], 2.0),
+        ([1, 1, 1, 1, 1], [1, 1, 1], 1.0),
+        ([-10, -10, -10], [-9, -9, -9, -9], -9.0),
+    ],
+)
+def test_partition_edge_cases_against_full_merge(
+    left: list[int],
+    right: list[int],
+    expected: float,
+) -> None:
+    assert find_median_sorted_arrays(left, right) == expected
+    assert median_by_full_merge(left, right) == expected
+
+
+def test_partition_boundary_partitions_move_left_and_right() -> None:
+    too_far_right = trace_median_sorted_arrays([1, 2, 3, 10], [4, 5, 6, 7, 8])
+    assert too_far_right[0].direction == "right"
+    assert too_far_right[0].i == 2
+    assert too_far_right[0].j == 3
+    assert (too_far_right[0].left2, too_far_right[0].right1) == (6, 3)
+    assert too_far_right[-1].valid is True
+
+    too_far_left = trace_median_sorted_arrays([10, 11, 12], [1, 2, 3])
+    assert too_far_left[0].direction == "left"
+    assert (too_far_left[0].left1, too_far_left[0].right2) == (10, 3)
+    assert too_far_left[-1].valid is True
+    assert find_median_sorted_arrays([10, 11, 12], [1, 2, 3]) == 6.5
+
+    empty_side = trace_median_sorted_arrays([], [8])
+    assert len(empty_side) == 1
+    assert empty_side[0].i == 0
+    assert empty_side[0].j == 1
+    assert empty_side[0].left1 == float("-inf")
+    assert empty_side[0].right2 == float("inf")
+    assert empty_side[0].valid is True
+
+
+def test_partition_handles_very_large_integer_boundaries() -> None:
+    large = 10**308
+
+    assert find_median_sorted_arrays([large], [large]) == 1e308
+    assert median_by_full_merge([large], [large]) == 1e308
+    assert find_median_sorted_arrays([-large, large], []) == 0.0
+    assert median_by_full_merge([-large, large], []) == 0.0
+    assert find_median_sorted_arrays([large - 1, large], [large]) == float(large)
+    assert median_by_full_merge([large - 1, large], [large]) == float(large)
+
+
 def test_partition_trace_teaches_search_direction_and_boundaries() -> None:
     trace = trace_median_sorted_arrays([1, 2, 3, 10], [4, 5, 6, 7, 8])
 
@@ -166,6 +244,10 @@ def test_sorted_public_contract_rejects_unsorted_inputs() -> None:
         find_median_sorted_arrays([2, 1], [3], validate=True)
     with pytest.raises(ValueError, match="sorted"):
         trace_median_sorted_arrays([2, 1], [3], validate=True)
+    with pytest.raises(ValueError, match="sorted"):
+        find_median_sorted_arrays([1], [3, 2], validate=True)
+    with pytest.raises(ValueError, match="sorted"):
+        trace_median_sorted_arrays([1], [3, 2], validate=True)
     with pytest.raises(ValueError, match="sorted"):
         median_by_partial_merge([2, 1], [3])
     with pytest.raises(ValueError, match="sorted"):

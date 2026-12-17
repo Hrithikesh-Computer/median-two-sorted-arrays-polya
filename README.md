@@ -38,6 +38,218 @@ Start with the [partition derivation](articles/01-partition-and-order-statistics
 for [LeetCode 4](https://leetcode.com/problems/median-of-two-sorted-arrays/).
 It develops the two-array contract and the shorter-array partition search.
 
+This repository is the deeper focused study for that one problem: it keeps the
+canonical partition implementation, merge reference, traces, variants caused
+by changed contracts, and differential evidence together. The broader
+[hard-problems-polya](https://github.com/Hrithikesh-Computer/hard-problems-polya)
+repository demonstrates the repeatable Pólya workflow across many algorithm
+problems: understand, plan, carry out, look back, and re-solve. Use
+hard-problems-polya to see how this study is applied as one entry in a wider
+problem-solving practice, and use this repository for the complete median
+contract and variant analysis.
+
+## How the partition-based median works
+
+### Why not merge both arrays?
+
+A full merge is easy to understand: copy values from both ascending arrays
+until all values are in one sorted sequence, then inspect the central position.
+This requires reading every one of the \(m+n\) values and copying the result,
+so it takes \(O(m+n)\) time and \(O(m+n)\) auxiliary space.
+
+The partition method avoids the merge. It identifies two cut points that
+recreate the central rank in the logical merged sequence, even though that
+sequence is never constructed.
+
+### Partition the two arrays
+
+Let \(A\) and \(B\) be the two ascending arrays. Let \(m=|A|\) and \(n=|B|\).
+Choose a cut \(i\) in \(A\), with \(0 \le i \le m\), and a cut \(j\) in \(B\).
+The cut \(i\) places \(A[0\ldots i-1]\) on the left and \(A[i\ldots m-1]\) on
+the right. Likewise, \(j\) places \(B[0\ldots j-1]\) on the left and
+\(B[j\ldots n-1]\) on the right.
+
+For a combined length \(N=m+n\), the cuts must leave exactly
+\(L=\left\lfloor(N+1)/2\right\rfloor\) values on the left. Therefore the
+cut in \(B\) is forced:
+
+\[
+L=\left\lfloor\frac{N+1}{2}\right\rfloor,\qquad j=L-i.
+\]
+
+The implementation chooses \(j=(m+n+1)//2-i\), which is the same value.
+This cut is not based on a median value in either array; it preserves the
+required left-side rank.
+
+The two largest values on the left are compared using these boundary values:
+
+\[
+\text{leftA} = \begin{cases}
+A[i-1] & i>0\\
+-\infty & i=0
+\end{cases}
+\qquad
+\text{leftB} = \begin{cases}
+B[j-1] & j>0\\
+-\infty & j=0
+\end{cases}
+\]
+
+The first values on the right are:
+
+\[
+\text{rightA} = \begin{cases}
+A[i] & i<m\\
+\infty & i=m
+\end{cases}
+\qquad
+\text{rightB} = \begin{cases}
+B[j] & j<n\\
+\infty & j=n
+\end{cases}
+\]
+
+The sentinel values represent the missing edge of an empty partition side.
+
+### A valid partition
+
+A partition is valid exactly when every value on the left is no greater than
+every value on the right:
+
+\[
+\text{leftA} \le \text{rightB}
+\quad\text{and}\quad
+\text{leftB} \le \text{rightA}.
+\]
+
+It is enough to test these two cross-boundary comparisons. The values within
+each array are already sorted, so an in-boundary violation cannot hide another
+violation.
+
+If `leftB > rightA`, there are too few values from `A` on the left; increase
+`i`. If `leftA > rightB`, there are too many values from `A` on the left;
+decrease `i`. At a valid cut:
+
+\[
+leftMax=\max(\text{leftA},\text{leftB}),\qquad
+rightMin=\min(\text{rightA},\text{rightB}).
+\]
+
+If \(N\) is odd, the left partition has the central rank by itself, so the
+median is `leftMax`.
+
+If \(N\) is even, the right partition starts with the upper central value, so
+the median is the arithmetic mean:
+
+\[
+\text{median}=\frac{leftMax+rightMin}{2}.
+\]
+
+The implementation uses \(leftMax/2+rightMin/2\), which avoids a potentially
+overflowing intermediate sum.
+
+### Why search the smaller array?
+
+Binary search is applied to the candidate cuts of the shorter array. Without
+this step, a valid \(j=L-i\) can be outside \(B\); searching the shorter array
+keeps the \(i\) range small and makes \(j\) easier to maintain in bounds.
+
+In addition, the number of possible cuts is \(m+1\). By swapping the arrays
+when necessary, the search range has only \(\min(m,n)+1\) candidates.
+The algorithm therefore performs \(O(\log(\min(m,n)+1))\) cut iterations rather
+than scanning or merging both arrays.
+
+After every invalid cut, at least one half of the candidate range can be
+discarded:
+
+- `leftB > rightA`: increase `low`, because the current cut has too few
+  values from `A` on the left.
+- `leftA > rightB`: decrease `high`, because the current cut has too many
+  values from `A` on the left.
+- Valid cut: stop.
+
+As \(i\) increases, the largest value in `A`'s left side never decreases while
+the corresponding right-side boundary in `B` never increases. The two
+inequalities are therefore monotone, which makes binary search valid.
+
+### Worked example
+
+Consider:
+
+\[
+A=[1,2,3,10],\qquad B=[4,5,6,7,8].
+\]
+
+Both arrays are ascending and the combined length is
+\(N=4+5=9\). The implementation searches the shorter array \(A\). The required
+left size is:
+
+\[
+L=\left\lfloor\frac{9+1}{2}\right\rfloor=5.
+\]
+
+The second cut in the trace is \(i=3\), so:
+
+\[
+j=L-i=5-3=2.
+\]
+
+The chosen partitions are:
+
+\[
+A_{\text{left}}=[1,2,3],\quad A_{\text{right}}=[10],
+\]
+\[
+B_{\text{left}}=[4,5],\quad B_{\text{right}}=[6,7,8].
+\]
+
+The combined logical partition is therefore:
+
+\[
+[1,2,3,4,5]\mid[6,7,8,10].
+\]
+
+The boundary values are:
+
+\[
+\text{leftA}=3,\quad\text{rightA}=10,\quad
+\text{leftB}=5,\quad\text{rightB}=6.
+\]
+
+Both validity conditions hold:
+
+\[
+3\le6
+\quad\text{and}\quad
+5\le10.
+\]
+
+Because \(N\) is odd, the median is:
+
+\[
+leftMax=\max(3,5)=5,
+\]
+
+so `find_median_sorted_arrays([1, 2, 3, 10], [4, 5, 6, 7, 8])` returns
+`5.0`.
+
+For an even-length example, `[1, 2]` and `[3, 4]` have a valid partition
+`[1,2] | [3,4]`, with `leftMax=2` and `rightMin=3`. Their median is
+\((2+3)/2=2.5\).
+
+### Boundary cases and assumptions
+
+- If one array is empty, the cut search uses `-inf` or `inf` for missing edges.
+- If both arrays are empty, the median is undefined and raises `ValueError`.
+- Duplicates remain in both partition sides and are not removed.
+- Negative values are ordinary comparisons.
+- Equal boundary values satisfy `<=` and form valid partitions.
+- Odd totals use `leftMax`; even totals use `leftMax` and `rightMin`.
+- The default method trusts the ascending sortedness promise. `validate=True`
+  checks it with a linear \(O(m+n)\) scan.
+- The search does not replace the contract: unsorted inputs are outside the
+  default method's correctness guarantee.
+
 ## Break it
 
 Use the [failure-to-test index](docs/bug-museum.md) to connect common wrong
@@ -175,6 +387,20 @@ confirmed wheel-import smoke test.
 For an offline deterministic demonstration, run `make demo`; for a local
 partition-versus-reference timing sample, run `make benchmark`.
 
+### Latest local verification
+
+At HEAD `4184d0cf44d63e66542b424e6f9a8a46a5f9e719`, the local Windows
+Python 3.14.7 environment reported **86 passed, 0 failed, 0 skipped, and
+0 xfailed** on 2026-12-17 using:
+
+```text
+.\.venv\Scripts\python.exe -m pytest --cov=median_variants_polya --cov-report=term-missing --cov-fail-under=80
+```
+
+The measured statement coverage was **94.53%**. The checkout has uncommitted
+README and test changes, so this SHA records HEAD rather than a commit that
+contains the new working-tree edits.
+
 ## Base contract
 
 Data values are ascending integers; duplicates count separately; at least one
@@ -216,6 +442,6 @@ standards and planned work.
 
 ## Related Projects
 
-- [hard-problems-polya](https://github.com/Hrithikesh-Computer/hard-problems-polya) provides the broader Pólya-style problem-solving workflow this focused study applies.
+- [hard-problems-polya](https://github.com/Hrithikesh-Computer/hard-problems-polya) demonstrates the broader Pólya-style methodology across many problems. This repository is the deeper study of one problem and supplies the median-specific implementation and evidence.
 - [llm-api-resilience](https://github.com/Hrithikesh-Computer/llm-api-resilience) is a separate public proof of concept for vendor-independent API contracts.
 - [production-agentic-ai](https://github.com/Hrithikesh-Computer/production-agentic-ai) extends the same contract-first reasoning into bounded agent authority, approval, and recovery evidence.

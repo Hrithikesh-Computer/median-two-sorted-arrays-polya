@@ -19,11 +19,28 @@ made here.
 | The accepted ADRs preserve a base partition method and reject implicit sorting/coercion as a universal normalization policy. | [ADR-001](adr/ADR-001-partition-for-base-contract.md), [ADR-003](adr/ADR-003-no-implicit-normalization.md) | L0 | 2026-12-16; design decisions recorded, no universal input validator claimed |
 | The test suite enforces an 80% statement-coverage floor for the package, and `pip-audit` skips the median project package itself because it is not on PyPI. | [tests](../tests/), [CI workflow](../.github/workflows/tests.yml), [locked dependencies](../uv.lock) | L2 | Coverage is measured against `median_variants_polya` only |
 | The security workflow configures Gitleaks, CodeQL, and SPDX SBOM generation with immutable action references. | [security workflow](../.github/workflows/security.yml), [remote Security runs](https://github.com/Hrithikesh-Computer/median-two-sorted-arrays-polya/actions/workflows/security.yml) | L1 | Configuration reviewed; see linked workflow history for remote status |
-| The package has a deterministic offline `make demo` entry point that returns the median of a fixed two-array fixture. | [demo script](../scripts/demo.py), [Makefile](../Makefile) | L1 | 2026-12-16; demo and 71-test suite passed |
+| The package has a deterministic offline `make demo` entry point that returns the median of a fixed two-array fixture. | [demo script](../scripts/demo.py), [Makefile](../Makefile) | L1 | 2026-12-17; demo and local test suite reviewed |
 | Related-project navigation links the Pólya problem-solving repo, public LLM POC, and bounded agent-system research. | [Related Projects](../README.md#related-projects) | L1 | 2026-12-16; README links and repository boundaries reviewed |
 | The repository defines decision, review, test, and trade-off principles plus PR/issue contract and evidence checklists and an onboarding path. | [principles](PRINCIPLES.md), [contributing](../CONTRIBUTING.md), [PR template](../.github/PULL_REQUEST_TEMPLATE.md), [issue templates](../.github/ISSUE_TEMPLATE/) | L1 | 2026-12-16; artifacts reviewed locally |
 
 ## Latest automated verification
+
+The current local test snapshot was run at HEAD
+`4184d0cf44d63e66542b424e6f9a8a46a5f9e719` on Windows.
+
+- **Exact test command:** `.\.venv\Scripts\python.exe -m pytest --cov=median_variants_polya --cov-report=term-missing --cov-fail-under=80`
+- **Python:** 3.14.7
+- **Date:** 2026-12-17
+- **Passed:** 86
+- **Failed:** 0
+- **Skipped:** 0
+- **Expected failures:** 0
+- **Coverage:** 94.53% statement coverage
+
+The checkout had uncommitted README and test changes when the suite ran.
+The commit SHA identifies the HEAD checkout, not a commit containing those
+working-tree changes. This is a local Windows result, not a claim that the
+latest commit or an external CI run has already incorporated the changes.
 
 The test runner does not call an external judge. Coverage and dependency audit
 are reported as not configured unless the required tools are present in the
@@ -32,8 +49,8 @@ locked environment.
 <!-- evidence-status:start -->
 | Check | Result | Last verified |
 |---|---|---|
-| Tests | 74 passed in 0.59s | 2026-12-17 |
-| Coverage | 94.36% statement coverage | 2026-12-17 |
+| Tests | 86 passed in 0.98s, exit 0 | 2026-12-17 |
+| Coverage | 94.53% statement coverage | 2026-12-17 |
 | Ruff | PASS | 2026-12-17 |
 | Dependency audit | PASS | 2026-12-17 |
 <!-- evidence-status:end -->
