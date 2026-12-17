@@ -390,18 +390,22 @@ For an offline deterministic demonstration, run `make demo`; for a local
 partition-versus-reference timing sample, run `make benchmark`.
 
 ### Latest local verification
+Remote CI run
+[#34](https://github.com/Hrithikesh-Computer/median-two-sorted-arrays-polya/actions/runs/50054580159)
+passed on Python 3.12 and 3.13 with 86 tests and 94.62% statement coverage.
+The checkout also has a historical dirty-worktree local run of 86 tests and
+94.53% coverage; that result is separate from hosted CI.
 
-At HEAD `4184d0cf44d63e66542b424e6f9a8a46a5f9e719`, the local Windows
-Python 3.14.7 environment reported **86 passed, 0 failed, 0 skipped, and
-0 xfailed** on 2026-12-17 using:
+### Contract comparison
 
-```text
-.\.venv\Scripts\python.exe -m pytest --cov=median_variants_polya --cov-report=term-missing --cov-fail-under=80
-```
-
-The measured statement coverage was **94.53%**. The checkout has uncommitted
-README and test changes, so this SHA records HEAD rather than a commit that
-contains the new working-tree edits.
+| Variant | Input assumptions | Access model | Output | Base partition sufficient? |
+|---|---|---|---|---|
+| Base partition | Ascending integer arrays | Random index | Median or exact mean contract | Yes |
+| Approximation | Ordered numeric values | Random index | Result within a stated error bound | It depends on rank and tolerance |
+| Weighted median | Ordered values with weights | Random index | Split-weight median | No; weights require an aggregate search state |
+| Limited access | Ordered values | Restricted reads or iterator access | Median | No or partially; access guarantees may require merge/counting |
+| Updates | Dynamic ordered values | Insert/delete plus query | Current median or rank | No; use indexed or balanced structures |
+| Input-quality study | Unsorted or invalid inputs | Random index | Contract-specific validation or method | No until sorting or validation changes the contract |
 
 ## Base contract
 
