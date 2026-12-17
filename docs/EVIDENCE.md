@@ -46,6 +46,12 @@ The test runner does not call an external judge. Coverage and dependency audit
 are reported as not configured unless the required tools are present in the
 locked environment.
 
+The current default branch is verified by
+[Tests run #33](https://github.com/Hrithikesh-Computer/median-two-sorted-arrays-polya/actions/runs/50049940704)
+at commit `7373bf331fd6e7e0ebfecf211068e3c6b590dc46`: 86 tests passed on
+Python 3.12 and 3.13 with 94.62% statement coverage. This remote CI result
+is separate from the earlier dirty-worktree local run described above.
+
 <!-- evidence-status:start -->
 | Check | Result | Last verified |
 |---|---|---|

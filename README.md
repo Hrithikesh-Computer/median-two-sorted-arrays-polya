@@ -145,8 +145,10 @@ the median is the arithmetic mean:
 \text{median}=\frac{leftMax+rightMin}{2}.
 \]
 
-The implementation uses \(leftMax/2+rightMin/2\), which avoids a potentially
-overflowing intermediate sum.
+The implementation uses \(leftMax/2+rightMin/2\). In fixed-width languages,
+this avoids constructing an overflowing intermediate sum. Python integers do
+not have fixed-width addition overflow, but converting an extremely large
+result to a floating-point value can introduce its own limits.
 
 ### Why search the smaller array?
 
