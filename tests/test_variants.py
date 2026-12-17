@@ -116,8 +116,8 @@ def test_deterministic_random_partition_differential_against_full_merge() -> Non
     for case_index in range(2_000):
         left_length = rng.randint(0, 30)
         right_length = rng.randint(0, 30)
-        left = sorted(rng.randint(-10**6, 10**6) for _ in range(left_length))
-        right = sorted(rng.randint(-10**6, 10**6) for _ in range(right_length))
+        left = sorted(rng.randint(-(10**6), 10**6) for _ in range(left_length))
+        right = sorted(rng.randint(-(10**6), 10**6) for _ in range(right_length))
 
         if not left and not right:
             right = [0]
@@ -126,8 +126,7 @@ def test_deterministic_random_partition_differential_against_full_merge() -> Non
         actual = find_median_sorted_arrays(left, right)
 
         assert actual == expected, (
-            f"random case {case_index}: "
-            f"left={left!r}, right={right!r}, expected={expected!r}, actual={actual!r}"
+            f"random case {case_index}: left={left!r}, right={right!r}, expected={expected!r}, actual={actual!r}"
         )
 
 
