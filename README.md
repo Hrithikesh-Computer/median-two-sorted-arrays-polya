@@ -32,6 +32,27 @@ the contract, then preserve ranks while choosing a partition, merge, or count
 search. It studies one base problem deeply and shows how changed access,
 ordering, weights, updates, or error guarantees require a different method.
 
+## Quick reference: partition invariant
+
+For sorted arrays `A` and `B`, choose cuts `i` and `j` so the left side contains exactly `floor((m+n+1)/2)` values:
+
+```text
+i + j = floor((m + n + 1) / 2)
+
+leftA  <= rightB
+leftB  <= rightA
+```
+
+The two cross-boundary inequalities are the complete validity condition because each input array is already sorted. Search the shorter array:
+
+- If `leftA > rightB`, move the cut in `A` left.
+- If `leftB > rightA`, move the cut in `A` right.
+- Otherwise the partition is valid.
+
+At a valid partition, an odd total returns the maximum left boundary; an even total averages the maximum left and minimum right boundaries. The sentinels `-inf` and `inf` represent empty partition edges, not actual input values.
+
+**Fast review path:** read the [partition derivation](articles/01-partition-and-order-statistics.md), inspect the [canonical implementation](src/median_variants_polya/median_partition.py), then run `uv run --locked --extra test python -m pytest`.
+
 ## Learn it
 
 Start with the [partition derivation](articles/01-partition-and-order-statistics.md)
