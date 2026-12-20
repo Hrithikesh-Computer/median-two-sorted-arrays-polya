@@ -472,3 +472,11 @@ standards and planned work.
 - [hard-problems-polya](https://github.com/Hrithikesh-Computer/hard-problems-polya) demonstrates the broader Pólya-style methodology across many problems. This repository is the deeper study of one problem and supplies the median-specific implementation and evidence.
 - [llm-api-resilience](https://github.com/Hrithikesh-Computer/llm-api-resilience) is a separate public proof of concept for vendor-independent API contracts.
 - [production-agentic-ai](https://github.com/Hrithikesh-Computer/production-agentic-ai) extends the same contract-first reasoning into bounded agent authority, approval, and recovery evidence.
+
+## How this repository connects to the wider research portfolio
+
+This repository is the focused, detailed study of median selection and contract-specific order-statistic variants. Its broader companion, [Hard Problems, Pólya's Way](https://github.com/Hrithikesh-Computer/hard-problems-polya), demonstrates the repeatable problem-solving workflow across many problems and links here for the canonical median-specific analysis. Keep the detailed derivation, implementation, traces, and differential evidence here rather than duplicating them in the broader tracker.
+
+[Research Prerequisites](https://github.com/Hrithikesh-Computer/research-prerequisites) provides complementary guidance on research design, evidence appraisal, and reproducibility.
+
+For the maintained cross-repository catalog and relationship contract, see the [ecosystem integration guide](https://github.com/Hrithikesh-Computer/github-research-visibility/blob/main/docs/ECOSYSTEM_INTEGRATION.md).
