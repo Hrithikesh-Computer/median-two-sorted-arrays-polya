@@ -8,6 +8,8 @@ Median selection is not one algorithm: this study explores contract-specific
 median and order-statistic variants, with differential tests against simpler
 merge or sorted references.
 
+> **Portfolio role — supporting engineering capability:** contract precision, rank invariants, differential testing, and correctness arguments that support reliability and evaluation work.
+
 **At a glance**
 - **Is:** an educational study of how changing the input contract changes the
   right median-selection method.
