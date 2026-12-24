@@ -482,3 +482,21 @@ This repository is the focused, detailed study of median selection and contract-
 [Research Prerequisites](https://github.com/Hrithikesh-Computer/research-prerequisites) provides complementary guidance on research design, evidence appraisal, and reproducibility.
 
 For the maintained cross-repository catalog and relationship contract, see the [ecosystem integration guide](https://github.com/Hrithikesh-Computer/github-research-visibility/blob/main/docs/ECOSYSTEM_INTEGRATION.md).
+
+## Citing this work
+
+If you use this study in research, teaching, or engineering work, cite the software. GitHub can render the citation metadata from [CITATION.cff](CITATION.cff).
+
+**BibTeX (repository version):**
+
+```bibtex
+@software{nimje_median_variants_polya,
+  author  = {Ritikesh Nimje},
+  title   = {Median Variants Through Polya's Method},
+  url     = {https://github.com/Hrithikesh-Computer/median-two-sorted-arrays-polya},
+  version = {0.1.0}
+}
+```
+
+No DOI is claimed for the moving repository branch. Cite a DOI-bearing archived release when one is available. This is an educational algorithm study, not a peer-reviewed publication or universal performance guarantee.
+

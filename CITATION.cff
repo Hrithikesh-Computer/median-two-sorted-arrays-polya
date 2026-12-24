@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use, adapt, or build upon this project, please cite the software using the metadata below."
+title: "Median Variants Through Pólya's Method"
+abstract: "An educational study of median and order-statistic algorithms under differing input contracts, with reference implementations and differential tests."
+authors:
+  - family-names: "Nimje"
+    given-names: "Ritikesh"
+version: "0.1.0"
+license: "MIT"
+repository-code: "https://github.com/Hrithikesh-Computer/median-two-sorted-arrays-polya"
+url: "https://github.com/Hrithikesh-Computer/median-two-sorted-arrays-polya"
+keywords:
+  - "algorithms"
+  - "order statistics"
+  - "median selection"
+  - "differential testing"
+  - "correctness"
