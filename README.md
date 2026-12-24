@@ -25,9 +25,16 @@ uv run --locked --extra test python scripts/benchmark_base.py
 
 ## Package release
 
-The `median-variants-polya` distribution is configured for PyPI Trusted
-Publishing, but it has not been published. After a reviewed GitHub Release,
-install it with `python -m pip install median-variants-polya`.
+The `median-variants-polya` distribution is built and published by the
+`.github/workflows/publish.yml` workflow when a GitHub Release is published.
+The workflow uses PyPI Trusted Publishing (OIDC), but the account-side pending
+publisher configuration has not been independently verified and the package
+has not been published. Before creating a release, confirm the PyPI project
+name is available and configure the pending publisher for owner
+`Hrithikesh-Computer`, repository `median-two-sorted-arrays-polya`, workflow
+`publish.yml`, and GitHub environment `pypi`. Publishing a GitHub Release
+triggers the PyPI workflow. After a successful first release, install it with
+`python -m pip install median-variants-polya`.
 
 This repository teaches median selection as order-statistic reasoning: define
 the contract, then preserve ranks while choosing a partition, merge, or count
