@@ -507,3 +507,6 @@ If you use this study in research, teaching, or engineering work, cite the softw
 
 No DOI is claimed for the moving repository branch. Cite a DOI-bearing archived release when one is available. This is an educational algorithm study, not a peer-reviewed publication or universal performance guarantee.
 
+## Portfolio presentation
+
+Public-facing portfolio copy follows the [canonical brand system](https://github.com/Hrithikesh-Computer/Hrithikesh-Computer/blob/main/docs/BRAND_SYSTEM.md). The algorithm contract, proof, and test evidence in this repository remain authoritative for the implementation.
