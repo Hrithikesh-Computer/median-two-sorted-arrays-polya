@@ -510,3 +510,8 @@ No DOI is claimed for the moving repository branch. Cite a DOI-bearing archived 
 ## Portfolio presentation
 
 Public-facing portfolio copy follows the [canonical brand system](https://github.com/Hrithikesh-Computer/Hrithikesh-Computer/blob/main/docs/BRAND_SYSTEM.md). The algorithm contract, proof, and test evidence in this repository remain authoritative for the implementation.
+
+
+## Verified technical note
+
+See [median-partition-case-study.md](docs/engineering-notes/median-partition-case-study.md) for the inspected architecture, test evidence, failure modes, and measurement boundaries.
